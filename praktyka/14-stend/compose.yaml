@@ -1,4 +1,4 @@
-# ⭐ Той самий стенд, що й stend.json, але в контейнерах:
+# Той самий стенд, що й stend.json, але в контейнерах:
 #   docker compose up --build --scale pratsivnyk=3
 #   docker compose run --rm koordynator          # (в іншому терміналі)
 #   docker compose kill pratsivnyk               # убити всіх працівників
