@@ -1,10 +1,10 @@
-"""Балансувальник — одна адреса для клієнта, кілька копій служби за нею.
+"""Балансувальник - одна адреса для клієнта, кілька копій служби за нею.
 
     python balansuvalnyk.py --vuzly 50007 50008
     python balansuvalnyk.py --vuzly 50007 50008 --bez-perevirky
 
 Роздає з'єднання по черзі (round-robin) і раз на секунду перевіряє, чи живі
-вузли. Мертвий вузол виключається з черги, живий — повертається сам.
+вузли. Мертвий вузол виключається з черги, живий - повертається сам.
 
 З `--bez-perevirky` перевірки немає: побачите, що буває, коли балансувальник
 вірить у списку адрес більше, ніж власним очам.
@@ -48,7 +48,7 @@ def perevirka(vuzly, stop, period=1.0):
             except OSError:
                 ok = False
             if ok != v.zhyvyi:
-                print(f"[балансувальник] вузол :{v.port} —"
+                print(f"[балансувальник] вузол :{v.port} -"
                       f" {'ожив' if ok else 'НЕ ВІДПОВІДАЄ, виключаю'}")
             v.zhyvyi = ok
 
@@ -73,7 +73,7 @@ def perekachaty(a, b):
 def obsluzhyty(kliyent, vuzly, cherga, perevirka_uvimknena):
     kandydaty = [v for v in vuzly if v.zhyvyi] if perevirka_uvimknena else list(vuzly)
     if not kandydaty:
-        print("[балансувальник] живих вузлів немає — відмовляю клієнту")
+        print("[балансувальник] живих вузлів немає - відмовляю клієнту")
         kliyent.close()
         return
     v = kandydaty[next(cherga) % len(kandydaty)]
@@ -111,9 +111,9 @@ def main():
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind((HOST, args.port))
     s.listen(64)
-    print(f"[балансувальник] клієнти → :{args.port} → вузли "
+    print(f"[балансувальник] клієнти -> :{args.port} -> вузли "
           f"{', '.join(':' + str(v.port) for v in vuzly)}"
-          f"{' · без перевірки живості' if args.bez_perevirky else ''}")
+          f"{', без перевірки живості' if args.bez_perevirky else ''}")
 
     def zvit():
         while not stop.wait(5.0):

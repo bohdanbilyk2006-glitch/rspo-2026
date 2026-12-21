@@ -1,4 +1,4 @@
-"""Навантаження — скільки запитів на секунду витримує те, що стоїть за портом.
+"""Навантаження - скільки запитів на секунду витримує те, що стоїть за портом.
 
     python navantazhennya.py --port 50007 --kliyentiv 1
     python navantazhennya.py --port 50000 --kliyentiv 8 --zapytiv 200
@@ -7,7 +7,7 @@
 пропускну здатність, затримки (медіана й 95-й відсоток), скільки запитів
 обслужив кожен вузол і скільки було помилок.
 
-Наприкінці питає «стан» **у кожного** вузла зі списку `--vuzly` окремо —
+Наприкінці питає «стан» **у кожного** вузла зі списку `--vuzly` окремо -
 щоб було видно, чи журнал один, чи їх кілька.
 """
 
@@ -58,7 +58,7 @@ def kliyent(nomer, port, zapytiv, taimaut, kliuch, chasy, vuzly_lich, pomylky, z
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=50007,
-                   help="куди стукати: 50007 — просто в службу, 50000 — у балансувальник")
+                   help="куди стукати: 50007 - просто в службу, 50000 - у балансувальник")
     p.add_argument("--kliyentiv", type=int, default=1)
     p.add_argument("--zapytiv", type=int, default=100, help="запитів на кожного клієнта")
     p.add_argument("--taimaut", type=float, default=5.0)
@@ -83,30 +83,30 @@ def main():
 
     vsogo = args.kliyentiv * args.zapytiv
     uspishnyh = len(chasy)
-    print(f"\nклієнтів {args.kliyentiv} · запитів {vsogo} · порт {args.port}")
-    print(f"успішних {uspishnyh} · помилок {len(pomylky)} · разом {tryvalist:.2f} с")
+    print(f"\nклієнтів {args.kliyentiv}, запитів {vsogo}, порт {args.port}")
+    print(f"успішних {uspishnyh}, помилок {len(pomylky)}, разом {tryvalist:.2f} с")
     if uspishnyh:
         print(f"пропускна здатність: {uspishnyh / tryvalist:8.0f} запитів/с")
-        print(f"затримка: медіана {statistics.median(chasy):.2f} мс · "
-              f"95-й відсоток {statistics.quantiles(chasy, n=20)[18]:.2f} мс · "
+        print(f"затримка: медіана {statistics.median(chasy):.2f} мс, "
+              f"95-й відсоток {statistics.quantiles(chasy, n=20)[18]:.2f} мс, "
               f"максимум {max(chasy):.2f} мс")
     if vuzly_lich:
-        print("обслужили: " + " · ".join(f"{k}: {v}" for k, v in sorted(vuzly_lich.items())))
+        print("обслужили: " + ", ".join(f"{k}: {v}" for k, v in sorted(vuzly_lich.items())))
     if pomylky:
         vydy = {}
         for e in pomylky:
             vydy[e] = vydy.get(e, 0) + 1
-        print("помилки: " + " · ".join(f"{k} ×{v}" for k, v in vydy.items()))
+        print("помилки: " + ", ".join(f"{k} ×{v}" for k, v in vydy.items()))
 
     print("\nстан у кожного вузла окремо:")
     for port in args.vuzly:
         try:
             st = odyn_zapyt(port, {"dia": "stan"}, 3)
-            print(f"  :{port} ({st.get('vuzol', '?')}) — записів {st.get('vsogo')}"
-                  + (f" · звернень до сховища {st['zvernen_do_shovyshcha']}"
+            print(f"  :{port} ({st.get('vuzol', '?')}) - записів {st.get('vsogo')}"
+                  + (f", звернень до сховища {st['zvernen_do_shovyshcha']}"
                      if "zvernen_do_shovyshcha" in st else ""))
         except OSError as e:
-            print(f"  :{port} — недоступний ({type(e).__name__})")
+            print(f"  :{port} - недоступний ({type(e).__name__})")
 
 
 if __name__ == "__main__":

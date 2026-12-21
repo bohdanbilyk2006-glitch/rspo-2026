@@ -1,14 +1,14 @@
-"""Служба «журнал замірів» — версія теми 9: уміє бути зі станом і без стану.
+"""Служба «журнал замірів» - версія теми 9: уміє бути зі станом і без стану.
 
     python sluzhba.py --port 50007 --imya A
     python sluzhba.py --port 50008 --imya B
     python sluzhba.py --port 50007 --imya A --shovyshche 50020
 
-Перші два запуски — дві **незалежні** копії: у кожної свій журнал у пам'яті.
-Третій — копія **без стану**: журнал вона не тримає, а передає у спільне
+Перші два запуски - дві **незалежні** копії: у кожної свій журнал у пам'яті.
+Третій - копія **без стану**: журнал вона не тримає, а передає у спільне
 сховище (`shovyshche.py`), тож усі копії бачать одне й те саме.
 
-У кожній відповіді є поле `vuzol` — яка саме копія відповіла.
+У кожній відповіді є поле `vuzol` - яка саме копія відповіла.
 """
 
 import argparse
@@ -97,7 +97,7 @@ def obrobyty(conn, zhurnal, imya, shovyshche, robota_ms, robota_cpu):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=50007)
-    p.add_argument("--imya", default="A", help="ім'я вузла — видно в кожній відповіді")
+    p.add_argument("--imya", default="A", help="ім'я вузла - видно в кожній відповіді")
     p.add_argument("--shovyshche", type=int, default=None,
                    help="порт спільного сховища; з ним копія стає БЕЗ СТАНУ")
     p.add_argument("--robota-ms", type=int, default=0,
@@ -111,8 +111,8 @@ def main():
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind((HOST, args.port))
     s.listen(64)
-    rezhym = f"без стану → сховище :{args.shovyshche}" if args.shovyshche else "стан у власній пам'яті"
-    print(f"[{args.imya}] слухаю {HOST}:{args.port} · {rezhym}")
+    rezhym = f"без стану -> сховище :{args.shovyshche}" if args.shovyshche else "стан у власній пам'яті"
+    print(f"[{args.imya}] слухаю {HOST}:{args.port}, {rezhym}")
     try:
         while True:
             conn, _ = s.accept()
