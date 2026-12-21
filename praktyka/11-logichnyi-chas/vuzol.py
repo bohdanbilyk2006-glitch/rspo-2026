@@ -7,7 +7,7 @@
 Порядок запуску - будь-який: вузли спершу дочекаються одне одного.
 
 Що робить:
-  1. Один раз розігрує розмову (питання → відповідь → уточнення → «домовились»)
+  1. Один раз розігрує розмову (питання -> відповідь -> уточнення -> «домовились»)
      плюс кілька подій, ні від чого не залежних. Кожну подію пише в zhurnal-<ім'я>.jsonl
      з ДВОМА часами: фізичним (годинник вузла, що розходиться) і логічним (godynnyk.py).
   2. Увесь час обирає координатора алгоритмом задираки: координатор раз на
@@ -17,8 +17,8 @@
 C поспішає на 0,2 с. Змінити - --zsuv.
 
     python vuzol.py --imya C --tilky-vybory      # перезапуск без повтору розмови
-    python vuzol.py --imya C --zavmerty 6        # ⭐3: на 6-й секунді завмерти на 3 с
-    python vuzol.py --imya C --drizhannia 0.4    # ⭐2: пульс запізнюється на 0…0,4 с
+    python vuzol.py --imya C --zavmerty 6        # на 6-й секунді завмерти на 3 с
+    python vuzol.py --imya C --drizhannia 0.4    # пульс запізнюється на 0...0,4 с
 
 Повідомлення - UDP-датаграми з JSON: межі повідомлень є самі собою, гарантій доставки немає.
 Зупинити - Ctrl+C.
@@ -90,7 +90,7 @@ class Vuzol:
         if self.zhurnal:
             self.zhurnal.write(json.dumps(zapys, ensure_ascii=False) + "\n")
             self.zhurnal.flush()
-        strilka = {"vlasna": "•", "nadislano": "→", "otrymano": "←"}[vyd]
+        strilka = {"vlasna": "--", "nadislano": "->", "otrymano": "<-"}[vyd]
         self.druk(f"{pid:<4} {strilka} L={L:<3} {tekst}")
         return pid
 
@@ -156,7 +156,7 @@ class Vuzol:
             self.ok_bulo = False
             self.ok_do = time.monotonic() + 0.5
             vyshchi = [i for i, v in self.susidy.items() if v[0] > self.nomer]
-        self.druk(f"вибори: {chomu} → питаю старших: {', '.join(vyshchi) or 'старших немає'}")
+        self.druk(f"вибори: {chomu} -> питаю старших: {', '.join(vyshchi) or 'старших немає'}")
         for i in vyshchi:
             self.slaty(i, {"t": "vybory", "vid": self.imya, "nomer": self.nomer})
 
@@ -169,8 +169,8 @@ class Vuzol:
             self.ostannii_puls = time.monotonic()
         if bulo != self.imya:
             self.zmin_koordynatora += 1
-            self.druk(f"★ я - координатор (без координатора було {prostii:.2f} с)" if bulo is None
-                      else f"★ я - координатор (замість {bulo})")
+            self.druk(f"я - координатор (без координатора було {prostii:.2f} с)" if bulo is None
+                      else f"я - координатор (замість {bulo})")
         self.slaty_vsim({"t": "koordynator", "vid": self.imya, "nomer": self.nomer})
 
     def pryiniaty_koordynatora(self, imya):
@@ -210,7 +210,7 @@ class Vuzol:
                 if self.args.zavmerty and teper - self.pochatok >= self.args.zavmerty \
                         and not getattr(self, "_vzhe_zavmyrav", False):
                     self._vzhe_zavmyrav = True
-                    self.druk("❄ завмираю на 3 с (як збирач сміття чи перевантажений диск) - "
+                    self.druk("завмираю на 3 с (як збирач сміття чи перевантажений диск) - "
                               "але й далі вважаю себе координатором")
                     self.pauza_do = time.monotonic() + 3.0
                 continue
@@ -277,8 +277,8 @@ class Vuzol:
     # ------------------------------------------------------------ запуск
     def ruky(self):
         """Рукостискання: вітаємось, доки не почуємо обох сусідів."""
-        self.druk(f"порт {self.port} · мій годинник {self.zsuv:+.3f} с від справжнього · "
-                  f"чекаю сусідів {', '.join(self.susidy)}…")
+        self.druk(f"порт {self.port}, мій годинник {self.zsuv:+.3f} с від справжнього, "
+                  f"чекаю сусідів {', '.join(self.susidy)}...")
         while len(self.znayu) < len(self.susidy):
             self.slaty_vsim({"t": "pryvit", "vid": self.imya, "zapyt": True})
             time.sleep(0.3)
@@ -293,8 +293,8 @@ def main():
     p.add_argument("--puls", type=float, default=0.5, help="як часто координатор шле пульс, с")
     p.add_argument("--taimaut", type=float, default=1.5, help="скільки мовчання вважати смертю, с")
     p.add_argument("--tilky-vybory", action="store_true", help="не розігрувати розмову, журнал не писати")
-    p.add_argument("--zavmerty", type=float, default=0, help="⭐3: на цій секунді завмерти на 3 с")
-    p.add_argument("--drizhannia", type=float, default=0, help="⭐2: випадкове запізнення пульсу, с")
+    p.add_argument("--zavmerty", type=float, default=0, help="на цій секунді завмерти на 3 с")
+    p.add_argument("--drizhannia", type=float, default=0, help="випадкове запізнення пульсу, с")
     args = p.parse_args()
 
     v = Vuzol(args)
@@ -307,7 +307,7 @@ def main():
         while True:
             time.sleep(0.5)
     except KeyboardInterrupt:
-        v.druk(f"зупинено · координатор змінювався {v.zmin_koordynatora} раз(и)")
+        v.druk(f"зупинено, координатор змінювався {v.zmin_koordynatora} раз(и)")
 
 
 if __name__ == "__main__":

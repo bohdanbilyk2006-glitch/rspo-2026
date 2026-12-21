@@ -65,18 +65,18 @@ def main():
     vsi = lamport()
     v = vektor()
     if v is None:
-        print("  (векторний годинник ще не написаний - це ⭐1, пропускаю)\n")
+        print("  (векторний годинник ще не написаний, пропускаю)\n")
     else:
         vsi += v
     ok = 0
     for nazva, prav, pidkazka in vsi:
-        print(f"  {'✔' if prav else '❌'} {nazva}")
+        print(f"  {'OK' if prav else 'Помилка'} {nazva}")
         if not prav:
             print(f"      підказка: {pidkazka}")
         ok += prav
     print(f"\nпройдено {ok} з {len(vsi)}")
     if ok == len(vsi):
-        print("✔ годинник правильний - можна запускати вузли")
+        print("OK: годинник правильний - можна запускати вузли")
 
 
 if __name__ == "__main__":

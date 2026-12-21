@@ -24,7 +24,7 @@ def zavantazhyty():
 
 
 def hrafa(podii):
-    """Ребра «сталося раніше»: сусідні події одного вузла + надіслано → отримано."""
+    """Ребра «сталося раніше»: сусідні події одного вузла + надіслано -> отримано."""
     za_id = {p["id"]: p for p in podii}
     nastupni = {p["id"]: [] for p in podii}
     po_vuzlah = {}
@@ -43,7 +43,7 @@ def hrafa(podii):
 
 
 def shliakh(nastupni, a, b):
-    """Ланцюжок a → … → b або None."""
+    """Ланцюжок a -> ... -> b або None."""
     stos, bachyly = [[a]], {a}
     while stos:
         sh = stos.pop()
@@ -64,8 +64,8 @@ def tablytsia(podii, kliuch, nazva, povidomlennia):
     print(f"\n{nazva}")
     print(f"{'#':>3}  {'фіз., мс':>9}  {'L':>3}  {'id':<4} подія")
     for i, p in enumerate(poriadok, 1):
-        mitka = "  ⚠️ отримано РАНІШЕ, ніж надіслано" if p["id"] in zlami else ""
-        tekst = {"vlasna": "• ", "nadislano": "→ ", "otrymano": "← "}[p["vyd"]] + p["tekst"]
+        mitka = "  Увага: отримано РАНІШЕ, ніж надіслано" if p["id"] in zlami else ""
+        tekst = {"vlasna": "-- ", "nadislano": "-> ", "otrymano": "<- "}[p["vyd"]] + p["tekst"]
         print(f"{i:>3}  {1000 * (p['fiz'] - t0):9.1f}  {p['L']:>3}  {p['id']:<4} {tekst}{mitka}")
     print(f"порушень причинності (отримання стоїть раніше за своє надсилання): {len(zlami)}")
     return len(zlami)
@@ -86,10 +86,10 @@ def main():
             if i not in za_id:
                 sys.exit(f"події {i} немає в журналах")
         sh = shliakh(nastupni, x, y) or shliakh(nastupni, y, x)
-        print(f"{x}: L={za_id[x]['L']} · {za_id[x]['tekst']}")
-        print(f"{y}: L={za_id[y]['L']} · {za_id[y]['tekst']}")
+        print(f"{x}: L={za_id[x]['L']}, {za_id[x]['tekst']}")
+        print(f"{y}: L={za_id[y]['L']}, {za_id[y]['tekst']}")
         if sh:
-            print("ПРИЧИНА → НАСЛІДОК: " + " → ".join(sh))
+            print("ПРИЧИНА -> НАСЛІДОК: " + " -> ".join(sh))
         else:
             print("КОНКУРЕНТНІ: жодного ланцюжка «сталося раніше» ні в той, ні в інший бік.")
             if za_id[x]["L"] != za_id[y]["L"]:
@@ -105,8 +105,8 @@ def main():
 
     pary = [(a, b) for a in za_id for b in za_id if a != b and shliakh(nastupni, a, b)]
     zly = [(a, b) for a, b in pary if not za_id[a]["L"] < za_id[b]["L"]]
-    print(f"\nпричинних пар: {len(pary)} · з них L(причина) < L(наслідок): {len(pary) - len(zly)}"
-          + ("  ✔ властивість Лемпорта виконується" if not zly else f"  ❌ порушено, напр. {zly[0]}"))
+    print(f"\nпричинних пар: {len(pary)}, з них L(причина) < L(наслідок): {len(pary) - len(zly)}"
+          + ("  OK: властивість Лемпорта виконується" if not zly else f"  Помилка: порушено, напр. {zly[0]}"))
 
     V = {p["id"]: p["V"] for p in podii}
     if any(any(v.values()) for v in V.values()):
@@ -117,8 +117,8 @@ def main():
                   if not menshe(V[a], V[b]) and not menshe(V[b], V[a])}
         konk_ist = {(a, b) for i, a in enumerate(ids) for b in ids[i + 1:]
                     if not shliakh(nastupni, a, b) and not shliakh(nastupni, b, a)}
-        print(f"векторний годинник: конкурентних пар {len(konk_v)} · насправді {len(konk_ist)} · "
-              + ("✔ збіг" if konk_v == konk_ist else "❌ не збігається"))
+        print(f"векторний годинник: конкурентних пар {len(konk_v)}, насправді {len(konk_ist)}, "
+              + ("OK: збіг" if konk_v == konk_ist else "Помилка: не збігається"))
 
 
 if __name__ == "__main__":
