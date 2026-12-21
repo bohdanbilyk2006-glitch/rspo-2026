@@ -4,24 +4,24 @@
     python vuzol.py --imya B
     python vuzol.py --imya C
 
-Порядок запуску — будь-який: вузли спершу дочекаються одне одного.
+Порядок запуску - будь-який: вузли спершу дочекаються одне одного.
 
 Що робить:
   1. Один раз розігрує розмову (питання → відповідь → уточнення → «домовились»)
      плюс кілька подій, ні від чого не залежних. Кожну подію пише в zhurnal-<ім'я>.jsonl
      з ДВОМА часами: фізичним (годинник вузла, що розходиться) і логічним (godynnyk.py).
   2. Увесь час обирає координатора алгоритмом задираки: координатор раз на
-     --puls с шле «пульс»; хто не чув його --taimaut с — починає вибори.
+     --puls с шле «пульс»; хто не чув його --taimaut с - починає вибори.
 
-Годинники розходяться навмисно, як у житті: A — точний, B відстає на 0,3 с,
-C поспішає на 0,2 с. Змінити — --zsuv.
+Годинники розходяться навмисно, як у житті: A - точний, B відстає на 0,3 с,
+C поспішає на 0,2 с. Змінити - --zsuv.
 
     python vuzol.py --imya C --tilky-vybory      # перезапуск без повтору розмови
     python vuzol.py --imya C --zavmerty 6        # ⭐3: на 6-й секунді завмерти на 3 с
     python vuzol.py --imya C --drizhannia 0.4    # ⭐2: пульс запізнюється на 0…0,4 с
 
-Повідомлення — UDP-датаграми з JSON: межі повідомлень є самі собою, гарантій доставки немає.
-Зупинити — Ctrl+C.
+Повідомлення - UDP-датаграми з JSON: межі повідомлень є самі собою, гарантій доставки немає.
+Зупинити - Ctrl+C.
 """
 
 import argparse
@@ -67,7 +67,7 @@ class Vuzol:
 
     # ------------------------------------------------------------ службове
     def fiz(self):
-        """Фізичний годинник ЦЬОГО вузла — справжній час плюс зсув."""
+        """Фізичний годинник ЦЬОГО вузла - справжній час плюс зсув."""
         return time.time() + self.zsuv
 
     def druk(self, tekst):
@@ -110,21 +110,21 @@ class Vuzol:
             pid = self.zapysaty("otrymano", f"від {m['vid']}: {m['tekst']}",
                                 self.L.pislia_otrymannia(m["L"]), self.V.pislia_otrymannia(m["V"]),
                                 prychyna=m["id"])
-        # реакції — уже поза замком і з крихітною «думкою», як у людини
+        # реакції - уже поза замком і з крихітною «думкою», як у людини
         tekst = m["tekst"]
         if self.imya == "B" and tekst.startswith("Питання"):
             time.sleep(0.05)
             self.vlasna("подумав, хто вільний")
-            self.nadislaty_chat("Відповідь: беру рядки 0–399")
+            self.nadislaty_chat("Відповідь: беру рядки 0-399")
         elif self.imya == "C" and tekst.startswith("Відповідь"):
             time.sleep(0.05)
-            self.nadislaty_chat("Тоді я — рядки 400–799")
+            self.nadislaty_chat("Тоді я - рядки 400-799")
         elif self.imya == "A" and tekst.startswith("Тоді я"):
             time.sleep(0.05)
             self.nadislaty_chat("Домовились, починаємо")
 
     def rozmova(self):
-        """Сценарій, однаковий для всіх запусків. Час — від моменту, коли всі одне одного почули."""
+        """Сценарій, однаковий для всіх запусків. Час - від моменту, коли всі одне одного почули."""
         start = time.monotonic()
 
         def chekaty_do(t):
@@ -134,7 +134,7 @@ class Vuzol:
             chekaty_do(0.3)
             self.vlasna("прочитав завдання")
             chekaty_do(0.7)
-            self.nadislaty_chat("Питання: хто бере рядки 0–399?")
+            self.nadislaty_chat("Питання: хто бере рядки 0-399?")
         elif self.imya == "B":
             chekaty_do(0.2)
             self.vlasna("відкрив чат")
@@ -144,7 +144,7 @@ class Vuzol:
         chekaty_do(2.0 + 0.1 * self.nomer)
         self.nadislaty_chat("статус: живий")
         chekaty_do(3.0)
-        self.druk("розмову закінчено — журнал zhurnal-%s.jsonl. Далі — лише вибори." % self.imya)
+        self.druk("розмову закінчено - журнал zhurnal-%s.jsonl. Далі - лише вибори." % self.imya)
 
     # ------------------------------------------------------------ вибори
     def pochaty_vybory(self, chomu):
@@ -169,8 +169,8 @@ class Vuzol:
             self.ostannii_puls = time.monotonic()
         if bulo != self.imya:
             self.zmin_koordynatora += 1
-            self.druk(f"★ я — координатор (без координатора було {prostii:.2f} с)" if bulo is None
-                      else f"★ я — координатор (замість {bulo})")
+            self.druk(f"★ я - координатор (без координатора було {prostii:.2f} с)" if bulo is None
+                      else f"★ я - координатор (замість {bulo})")
         self.slaty_vsim({"t": "koordynator", "vid": self.imya, "nomer": self.nomer})
 
     def pryiniaty_koordynatora(self, imya):
@@ -186,7 +186,7 @@ class Vuzol:
                 self.druk(f"координатор тепер {imya} (без координатора було {prostii:.2f} с)")
             else:
                 self.druk(f"координатор тепер {imya} (замість {bulo})")
-        if VUZLY[imya][0] < self.nomer:              # молодший оголосив себе — задираємо
+        if VUZLY[imya][0] < self.nomer:              # молодший оголосив себе - задираємо
             self.pochaty_vybory(f"{imya} молодший за мене")
 
     def tsykl_vyboriv(self):
@@ -196,7 +196,7 @@ class Vuzol:
                 continue
             if self.pauza_do and not getattr(self, "_prokynuvsia", False):
                 self._prokynuvsia = True
-                self.druk("прокинувся — і досі вважаю себе координатором")
+                self.druk("прокинувся - і досі вважаю себе координатором")
             teper = time.monotonic()
             with self.zamok:
                 ja_koord = self.koordynator == self.imya
@@ -210,7 +210,7 @@ class Vuzol:
                 if self.args.zavmerty and teper - self.pochatok >= self.args.zavmerty \
                         and not getattr(self, "_vzhe_zavmyrav", False):
                     self._vzhe_zavmyrav = True
-                    self.druk("❄ завмираю на 3 с (як збирач сміття чи перевантажений диск) — "
+                    self.druk("❄ завмираю на 3 с (як збирач сміття чи перевантажений диск) - "
                               "але й далі вважаю себе координатором")
                     self.pauza_do = time.monotonic() + 3.0
                 continue
@@ -240,13 +240,13 @@ class Vuzol:
                 dani, _ = self.sock.recvfrom(65536)
             except socket.timeout:
                 continue
-            except ConnectionResetError:              # Windows: сусід закритий — для UDP це не помилка
+            except ConnectionResetError:              # Windows: сусід закритий - для UDP це не помилка
                 continue
             m = json.loads(dani.decode())
             t = m["t"]
             if t == "pryvit":
                 self.znayu.add(m["vid"])
-                if m.get("zapyt"):                    # відповідаємо завжди — і перезапущеному теж
+                if m.get("zapyt"):                    # відповідаємо завжди - і перезапущеному теж
                     self.slaty(m["vid"], {"t": "pryvit", "vid": self.imya, "zapyt": False})
             elif t == "chat":
                 threading.Thread(target=self.otrymaty_chat, args=(m,), daemon=True).start()
@@ -271,7 +271,7 @@ class Vuzol:
                         self.slaty_vsim({"t": "koordynator", "vid": self.imya, "nomer": self.nomer})
                     else:
                         if self.koordynator == self.imya:
-                            self.druk(f"старший {m['vid']} живий — віддаю координацію")
+                            self.druk(f"старший {m['vid']} живий - віддаю координацію")
                         self.pryiniaty_koordynatora(m["vid"])
 
     # ------------------------------------------------------------ запуск
