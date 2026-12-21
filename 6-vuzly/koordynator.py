@@ -7,7 +7,7 @@
 скільки завдань зробив кожен працівник, скільки дій пройшло через брокер,
 скільки рядків прийшло двічі і яких бракує.
 
-Під час роботи публікує прогрес у тему «postup» — його бачать `sposterigach.py`.
+Під час роботи публікує прогрес у тему «postup» - його бачать `sposterigach.py`.
 """
 
 import argparse
@@ -64,7 +64,7 @@ def zibraty(sock, args, zapusk, ryadky, stat):
         v = zapyt(sock, {"dia": "vzyaty", "cherga": "rezultaty", "chekaty": 1})
         if not v.get("ok"):
             if time.monotonic() - ostannii > args.taimaut:
-                print(f"[координатор] {args.taimaut:g} с жодного результату — припиняю чекати")
+                print(f"[координатор] {args.taimaut:g} с жодного результату - припиняю чекати")
                 break
             continue
         if v.get("treba_pidtverdyty"):
@@ -94,7 +94,7 @@ def cherez_broker(args):
         with open(ETALON, encoding="utf-8") as f:
             etalon = json.load(f)
     else:
-        print("⚠️  etalon.json немає — спершу `python koordynator.py --poslidovno`; "
+        print("⚠️  etalon.json немає - спершу `python koordynator.py --poslidovno`; "
               "без нього не буде ні прискорення, ні перевірки результату")
 
     H, k = mandelbrot.H, args.shmatok
@@ -148,7 +148,7 @@ def cherez_broker(args):
     print(f"час через брокер: {chas:.2f} с  (з них розсилка завдань {t_rozsylka:.2f} с)")
     if etalon and not brakuie:
         print(f"послідовно (еталон): {etalon['chas']:.2f} с · прискорення ×{etalon['chas'] / chas:.2f}")
-    print("обслужили: " + (" · ".join(f"{p}: {n}" for p, n in sorted(stat["hto"].items())) or "—"))
+    print("обслужили: " + (" · ".join(f"{p}: {n}" for p, n in sorted(stat["hto"].items())) or "-"))
     print(f"дій через брокер: {povidomlen if povidomlen is not None else 'лічильники перервано'} · "
           f"дублікатів: {stat['dublikativ']}"
           + (f" · чужих (з минулого запуску): {stat['chuzhykh']}" if stat["chuzhykh"] else ""))
@@ -176,7 +176,7 @@ def main():
     p.add_argument("--povtory", type=int, default=8, help="скільки разів повторити підключення до брокера")
     args = p.parse_args()
     if args.shmatok <= 0 or args.taimaut <= 0 or args.povtory < 0:
-        p.error("шматок і таймаут мають бути додатні, кількість повторів — не менше нуля")
+        p.error("шматок і таймаут мають бути додатні, кількість повторів - не менше нуля")
     if args.poslidovno:
         poslidovno()
     else:

@@ -4,9 +4,9 @@
     python pratsivnyk.py --imya P2 --povilno 3     # утричі повільніша машина
     python pratsivnyk.py --imya P3 --pomerty-pislia 5   # ⭐2: помре після 5-го результату, не підтвердивши
 
-Запускайте скільки завгодно копій у різних терміналах — кожна стане окремим
+Запускайте скільки завгодно копій у різних терміналах - кожна стане окремим
 «вузлом». Між собою вони не знають одне про одного: усе йде через брокер.
-Зупинити — Ctrl+C.
+Зупинити - Ctrl+C.
 """
 
 import argparse
@@ -23,7 +23,7 @@ def main():
     sys.stdout.reconfigure(line_buffering=True)   # рядки видно одразу, навіть у перенаправленому виводі
     p = argparse.ArgumentParser()
     p.add_argument("--imya", default=os.environ.get("HOSTNAME", "P1")[:12],
-                   help="ім'я працівника — видно в результатах (у контейнері — ім'я контейнера)")
+                   help="ім'я працівника - видно в результатах (у контейнері - ім'я контейнера)")
     p.add_argument("--port", type=int, default=50030, help="порт брокера")
     p.add_argument("--povilno", type=float, default=1.0,
                    help="у скільки разів ця «машина» повільніша (імітація слабкого вузла)")
@@ -38,10 +38,10 @@ def main():
         while True:
             v = zapyt(sock, {"dia": "vzyaty", "cherga": "zavdannya", "chekaty": 1})
             if not v.get("ok"):
-                continue                                  # черга порожня — чекаємо далі
+                continue                                  # черга порожня - чекаємо далі
             z = v["dani"]
             chas = datetime.now().isoformat(timespec="milliseconds")
-            print(f"{chas} [{args.imya}] запуск {z['zapusk']} · беру рядки {z['y0']}–{z['y1']-1}")
+            print(f"{chas} [{args.imya}] запуск {z['zapusk']} · беру рядки {z['y0']}-{z['y1']-1}")
             t0 = time.perf_counter()
             ryadky = [ryadok(y) for y in range(z["y0"], z["y1"])]
             if args.povilno > 1:
@@ -50,12 +50,12 @@ def main():
                          "dani": {"zapusk": z["zapusk"], "y0": z["y0"],
                                   "ryadky": ryadky, "pratsivnyk": args.imya}})
             if args.pomerty_pislia and zrobleno + 1 == args.pomerty_pislia:
-                print(f"[{args.imya}] результат {zrobleno + 1} надіслано — і падаю, не підтвердивши")
+                print(f"[{args.imya}] результат {zrobleno + 1} надіслано - і падаю, не підтвердивши")
                 os._exit(1)                               # як вимкнене світло: без прибирання
             if v.get("treba_pidtverdyty"):
                 vidpovid = zapyt(sock, {"dia": "pidtverdyty", "id": v["id"]})
                 if not vidpovid["ok"]:
-                    print(f"[{args.imya}] {z['zapusk']} · запізніле підтвердження для {z['y0']}–{z['y1']-1}")
+                    print(f"[{args.imya}] {z['zapusk']} · запізніле підтвердження для {z['y0']}-{z['y1']-1}")
             zrobleno += 1
             ryadkiv += len(ryadky)
             if zrobleno % 20 == 0:

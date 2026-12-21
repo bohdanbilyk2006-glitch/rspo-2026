@@ -23,7 +23,7 @@ def smuhy(koordynator, zhurnaly, imena, mezha):
     while time.monotonic() < mezha:
         for imya in imena:
             for riadok in zhurnaly[imya]:
-                m = re.match(r"(\S+) \[\w+\] запуск (\S+) · беру рядки (\d+)–(\d+)", riadok)
+                m = re.match(r"(\S+) \[\w+\] запуск (\S+) · беру рядки (\d+)-(\d+)", riadok)
                 if m:
                     yield imya, *m.groups()
         if koordynator.poll() is not None:
@@ -43,7 +43,7 @@ def pokaz(k, zhurnaly, komanda, mezha):
     v = nadislaty(komanda)
     if not v["ok"]:
         sys.exit(v["chomu"])
-    print(f"{start.isoformat(timespec='milliseconds')} · P2 взяв рядки {y0}–{y1} "
+    print(f"{start.isoformat(timespec='milliseconds')} · P2 взяв рядки {y0}-{y1} "
           f"· команда {' '.join(sys.argv[1:])}", flush=True)
     if komanda["imya"] == "broker":
         return
@@ -51,7 +51,7 @@ def pokaz(k, zhurnaly, komanda, mezha):
     for imya, chas, nomer, a, b in smuhy(k, zhurnaly, ["P1", "P3"], mezha):
         if (nomer, a, b) == (zapusk, y0, y1):
             interval = (datetime.fromisoformat(chas) - start).total_seconds()
-            print(f"{chas} · {imya} повторно взяв рядки {a}–{b} "
+            print(f"{chas} · {imya} повторно взяв рядки {a}-{b} "
                   f"через {interval:.3f} с після команди", flush=True)
             return
     sys.exit("Не вдалося побачити повторну видачу смуги.")
@@ -64,13 +64,13 @@ def main():
     p.add_argument("sekund", nargs="?", type=int)
     a = p.parse_args()
     if a.dia == "pauza" and (a.imya != "P2" or not a.sekund or a.sekund < 1):
-        p.error("приклад паузи — pauza P2 15")
+        p.error("приклад паузи - pauza P2 15")
     if a.dia == "stop" and a.sekund is not None:
         p.error("для stop вкажіть тільки вузол")
 
     stan = nadislaty({"dia": "stan"})
     if any(v["stan"] != "працює" for v in stan["vuzly"]):
-        sys.exit("Дочекайтесь, поки всі вузли запрацюють. Перевірка — python zapuskach.py stan")
+        sys.exit("Дочекайтесь, поки всі вузли запрацюють. Перевірка - python zapuskach.py stan")
 
     with ExitStack() as stek:
         zhurnaly = {}

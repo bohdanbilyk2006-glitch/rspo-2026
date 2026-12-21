@@ -1,11 +1,11 @@
-"""Брокер повідомлень — черги й публікація-підписка. Стандартна бібліотека, без Redis.
+"""Брокер повідомлень - черги й публікація-підписка. Стандартна бібліотека, без Redis.
 
     python broker.py
     python broker.py --pidtverdzhennya          # повідомлення зникає лише після «зроблено»
     python broker.py --pidtverdzhennya --vydymist 2  # повторно видати смугу через 2 с тиші
     python broker.py --merezha-ms 5             # кожна відповідь «летить» 5 мс, як у справжній мережі
 
-Що вміє (кожне повідомлення — 4 байти довжини + JSON):
+Що вміє (кожне повідомлення - 4 байти довжини + JSON):
 
   {"dia": "poklasty", "cherga": "zavdannya", "dani": {...}}   покласти в чергу
   {"dia": "vzyaty", "cherga": "zavdannya", "chekaty": 1}      забрати ОДНЕ (чекати до 1 с)
@@ -17,7 +17,7 @@
 
 Черга: кожне повідомлення отримає **один** зі споживачів, і воно лежить, доки
 його не заберуть. Тема: повідомлення отримають **усі**, хто підписаний саме зараз;
-хто не слухав — не отримає ніколи.
+хто не слухав - не отримає ніколи.
 
 Брокер має власну правильну обробку меж повідомлень і не залежить від `ramka.py`.
 """
@@ -123,8 +123,8 @@ class Broker:
                 self.poklasty(cherga, dani, na_pochatok=True)
                 self.lich["за таймаутом"] += 1
                 chas = datetime.now().isoformat(timespec="milliseconds")
-                print(f"{chas} [брокер] {dani['zapusk']} · рядки {dani['y0']}–{dani['y1']-1} "
-                      f"без підтвердження {zaraz - vydano:.3f} с — повертаю в чергу")
+                print(f"{chas} [брокер] {dani['zapusk']} · рядки {dani['y0']}-{dani['y1']-1} "
+                      f"без підтвердження {zaraz - vydano:.3f} с - повертаю в чергу")
 
     def storozh(self):
         while True:
@@ -188,7 +188,7 @@ class Broker:
 
 class Zatrymka:
     """Відповідь «у дорозі»: надсилається через merezha секунд, але брокер тим часом
-    уже читає наступний запит — як справжня мережа, де байти летять паралельно."""
+    уже читає наступний запит - як справжня мережа, де байти летять паралельно."""
 
     def __init__(self, conn, merezha):
         self.conn, self.merezha = conn, merezha
@@ -207,7 +207,7 @@ class Zatrymka:
                 while not self.cherga:
                     self.umova.wait()
                 koly, obj = self.cherga.popleft()
-            if obj is None:                      # з'єднання закрито — потік більше не потрібен
+            if obj is None:                      # з'єднання закрито - потік більше не потрібен
                 return
             pauza = koly - time.monotonic()
             if pauza > 0:
@@ -245,7 +245,7 @@ def obsluhovuvaty(conn, adresa, broker):
                             "otrymuvachiv": broker.opublikuvaty(zapyt["tema"], zapyt.get("dani"))}
             elif dia == "pidpysatys":
                 k = broker.pidpysatys(zapyt["tema"], conn)
-                print(f"[брокер] новий підписник на «{zapyt['tema']}» — тепер їх {k}")
+                print(f"[брокер] новий підписник на «{zapyt['tema']}» - тепер їх {k}")
                 slukhach = True
                 return                           # далі це з'єднання тільки отримує
             elif dia == "ochystyty":
@@ -265,7 +265,7 @@ def obsluhovuvaty(conn, adresa, broker):
         k = broker.povernuty_nepidtverdzheni(zyednannia)
         if k:
             print(f"{datetime.now().isoformat(timespec='milliseconds')} [брокер] "
-                  f"з'єднання :{adresa[1]} обірвалось — повертаю в чергу "
+                  f"з'єднання :{adresa[1]} обірвалось - повертаю в чергу "
                   f"непідтверджених: {k}")
         if vidpovidach:
             vidpovidach.nadislaty(None)
@@ -277,14 +277,14 @@ def main():
     sys.stdout.reconfigure(line_buffering=True)   # рядки видно одразу, навіть у перенаправленому виводі
     p = argparse.ArgumentParser(description="брокер: черги й публікація-підписка")
     p.add_argument("--port", type=int, default=50030)
-    p.add_argument("--host", default=HOST, help="яку адресу слухати; у контейнері — 0.0.0.0")
+    p.add_argument("--host", default=HOST, help="яку адресу слухати; у контейнері - 0.0.0.0")
     p.add_argument("--pidtverdzhennya", action="store_true",
                    help="повідомлення зникає з черги лише після «pidtverdyty»; "
-                        "якщо споживач помер — повертається в чергу")
+                        "якщо споживач помер - повертається в чергу")
     p.add_argument("--merezha-ms", type=float, default=0,
                    help="скільки мілісекунд «летить» кожна відповідь (імітація справжньої мережі)")
     p.add_argument("--vydymist", type=float, default=0,
-                   help="через скільки секунд перевидати непідтверджену смугу (0 — чекати обриву)")
+                   help="через скільки секунд перевидати непідтверджену смугу (0 - чекати обриву)")
     args = p.parse_args()
 
     if args.vydymist < 0 or (args.vydymist and not args.pidtverdzhennya):

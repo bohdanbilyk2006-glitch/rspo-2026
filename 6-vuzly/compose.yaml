@@ -11,7 +11,7 @@ services:
   pratsivnyk:
     build: .
     scale: 3
-    command: ["python", "pratsivnyk.py"]          # ім'я — ім'я контейнера
+    command: ["python", "pratsivnyk.py"]          # ім'я - ім'я контейнера
     environment:
       BROKER_HOST: broker
     depends_on: [broker]
