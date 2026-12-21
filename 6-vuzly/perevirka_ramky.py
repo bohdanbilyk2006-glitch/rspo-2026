@@ -110,13 +110,13 @@ def main():
         except Exception as e:                       # noqa: BLE001 - показати будь-що
             ok, prychyna = False, f"{type(e).__name__}: {str(e)[:70]}"
         proishlo += ok
-        print(f"  {'✔' if ok else '❌'} {nazva}")
+        print(f"  {'OK' if ok else 'Помилка'} {nazva}")
         if not ok:
             print(f"      {prychyna}")
             print(f"      підказка: {pidkazka}")
     print(f"\nпройдено {proishlo} з {len(TESTY)}")
     if proishlo == len(TESTY):
-        print("✔ рамка правильна - можна переходити до кроку 2")
+        print("OK: рамка правильна - можна переходити до кроку 2")
 
 
 if __name__ == "__main__":

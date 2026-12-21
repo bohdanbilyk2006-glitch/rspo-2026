@@ -9,12 +9,12 @@
     python zapuskach.py down                # зупинити всі вузли й сам запускач
 
 Відповідність до Docker:
-    up              ↔ docker compose up
-    stop            ↔ docker kill (а "perezapusk": true - це restart: always)
-    pauza           ↔ docker pause / unpause
-    vymknuty        ↔ docker compose stop
-    down            ↔ docker compose down
-    "pislia"        ↔ depends_on
+    up              <-> docker compose up
+    stop            <-> docker kill (а "perezapusk": true - це restart: always)
+    pauza           <-> docker pause / unpause
+    vymknuty        <-> docker compose stop
+    down            <-> docker compose down
+    "pislia"        <-> depends_on
 
 Конфігурація - stend.json поруч (або --konfig). Журнали вузлів - у теці zhurnaly/.
 Зупинити все - Ctrl+C у терміналі, де запущено `up`.
@@ -89,9 +89,9 @@ class Vuzol:
         for ryadok in p.stdout:
             log.write(ryadok)
             log.flush()
-            if " · беру рядки " in ryadok:
+            if " беру рядки " in ryadok:
                 continue  # номери всіх смуг потрібні для замірів, а на екрані досить підсумку
-            print(f"  {self.imya:>8} │ {ryadok.rstrip()}", flush=True)
+            print(f"  {self.imya:>8} | {ryadok.rstrip()}", flush=True)
         log.close()
 
 
@@ -161,7 +161,7 @@ class Zapuskach:
             if not v:
                 return {"ok": False, "chomu": f"вузла {imya!r} немає; є {', '.join(self.vuzly)}"}
             if dia == "stop":
-                self.druk(f"✂ {imya}: убито командою stop")
+                self.druk(f"{imya}: убито командою stop")
                 v.p.kill()
                 v.zamorozheno_do = 0.0
                 return {"ok": True}
@@ -171,21 +171,21 @@ class Zapuskach:
                 zamorozyty(v.p)
                 v.zamorozheno_do = time.monotonic() + float(z.get("sekund", 5))
                 v.stan = "заморожено"
-                self.druk(f"❄ {imya}: заморожено на {z.get('sekund', 5)} с - процес живий, з'єднання відкриті")
+                self.druk(f"{imya}: заморожено на {z.get('sekund', 5)} с - процес живий, з'єднання відкриті")
                 return {"ok": True}
             if dia == "vymknuty":
                 v.vymknuto = True
                 v.p.kill()
                 v.zamorozheno_do = 0.0
                 v.stan = "вимкнено"
-                self.druk(f"⏻ {imya}: вимкнено, перезапуску не буде")
+                self.druk(f"{imya}: вимкнено, перезапуску не буде")
                 return {"ok": True}
             if dia == "uvimknuty":
                 if not v.vymknuto:
                     return {"ok": False, "chomu": "спершу вимкніть вузол через vymknuty"}
                 v.vymknuto = False
                 v.zapustyty()
-                self.druk(f"⏻ {imya}: увімкнено знову")
+                self.druk(f"{imya}: увімкнено знову")
                 return {"ok": True}
         return {"ok": False, "chomu": f"невідома команда {dia!r}"}
 
@@ -249,7 +249,7 @@ def main():
             try:
                 z.up()
                 threading.Thread(target=z.storozh, daemon=True).start()
-                z.druk(f"стенд піднято: {', '.join(z.vuzly)} · керування - `python zapuskach.py stan|stop|pauza …`")
+                z.druk(f"стенд піднято: {', '.join(z.vuzly)}, керування - `python zapuskach.py stan|stop|pauza ...`")
                 z.keruvannia(s)
             except KeyboardInterrupt:
                 z.druk("зупиняю всі вузли")
@@ -267,8 +267,8 @@ def main():
         sys.exit("кому? наприклад: python zapuskach.py stop P2")
     v = nadislaty({"dia": a.dia, "imya": a.imya, "sekund": a.sekund})
     if not v["ok"]:
-        sys.exit(f"❌ {v['chomu']}")
-    print("✔")
+        sys.exit(f"Помилка: {v['chomu']}")
+    print("OK")
 
 
 if __name__ == "__main__":

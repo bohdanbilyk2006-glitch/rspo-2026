@@ -2,7 +2,7 @@
 
     python pratsivnyk.py --imya P1
     python pratsivnyk.py --imya P2 --povilno 3     # утричі повільніша машина
-    python pratsivnyk.py --imya P3 --pomerty-pislia 5   # ⭐2: помре після 5-го результату, не підтвердивши
+    python pratsivnyk.py --imya P3 --pomerty-pislia 5   # помре після 5-го результату, не підтвердивши
 
 Запускайте скільки завгодно копій у різних терміналах - кожна стане окремим
 «вузлом». Між собою вони не знають одне про одного: усе йде через брокер.
@@ -28,11 +28,11 @@ def main():
     p.add_argument("--povilno", type=float, default=1.0,
                    help="у скільки разів ця «машина» повільніша (імітація слабкого вузла)")
     p.add_argument("--pomerty-pislia", type=int, default=0,
-                   help="⭐2: впасти одразу після N-го результату, ще до підтвердження")
+                   help="впасти одразу після N-го результату, ще до підтвердження")
     args = p.parse_args()
 
     sock = pidkliuchytys(args.port)
-    print(f"[{args.imya}] під'єднався до брокера :{args.port}, чекаю завдань…")
+    print(f"[{args.imya}] під'єднався до брокера :{args.port}, чекаю завдань...")
     zrobleno = ryadkiv = 0
     try:
         while True:
@@ -41,7 +41,7 @@ def main():
                 continue                                  # черга порожня - чекаємо далі
             z = v["dani"]
             chas = datetime.now().isoformat(timespec="milliseconds")
-            print(f"{chas} [{args.imya}] запуск {z['zapusk']} · беру рядки {z['y0']}-{z['y1']-1}")
+            print(f"{chas} [{args.imya}] запуск {z['zapusk']} - беру рядки {z['y0']}-{z['y1']-1}")
             t0 = time.perf_counter()
             ryadky = [ryadok(y) for y in range(z["y0"], z["y1"])]
             if args.povilno > 1:
@@ -55,17 +55,17 @@ def main():
             if v.get("treba_pidtverdyty"):
                 vidpovid = zapyt(sock, {"dia": "pidtverdyty", "id": v["id"]})
                 if not vidpovid["ok"]:
-                    print(f"[{args.imya}] {z['zapusk']} · запізніле підтвердження для {z['y0']}-{z['y1']-1}")
+                    print(f"[{args.imya}] {z['zapusk']}, запізніле підтвердження для {z['y0']}-{z['y1']-1}")
             zrobleno += 1
             ryadkiv += len(ryadky)
             if zrobleno % 20 == 0:
-                print(f"[{args.imya}] завдань {zrobleno} · рядків {ryadkiv}")
+                print(f"[{args.imya}] завдань {zrobleno}, рядків {ryadkiv}")
     except KeyboardInterrupt:
         pass
     except (ConnectionError, OSError) as e:
         print(f"[{args.imya}] брокер недоступний: {type(e).__name__}: {e}")
     finally:
-        print(f"[{args.imya}] зупинено · завдань {zrobleno} · рядків {ryadkiv}")
+        print(f"[{args.imya}] зупинено, завдань {zrobleno}, рядків {ryadkiv}")
         sock.close()
 
 

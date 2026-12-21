@@ -1,6 +1,6 @@
 """Координатор: ріже зображення на завдання, роздає через брокер, збирає результат.
 
-    python koordynator.py --poslidovno        # еталон: час і контрольна сума → etalon.json
+    python koordynator.py --poslidovno        # еталон: час і контрольна сума -> etalon.json
     python koordynator.py --shmatok 10        # через брокер, по 10 рядків у завданні
 
 Що друкує наприкінці: час, прискорення відносно еталона, чи збігся результат,
@@ -39,7 +39,7 @@ def poslidovno():
     with open(ETALON, "w", encoding="utf-8") as f:
         json.dump({"chas": round(chas, 3), "suma": suma, "W": mandelbrot.W,
                    "H": mandelbrot.H, "MAX_ITER": mandelbrot.MAX_ITER}, f)
-    print(f"послідовно: {chas:.2f} с · контрольна сума {suma} → etalon.json")
+    print(f"послідовно: {chas:.2f} с, контрольна сума {suma} -> etalon.json")
 
 
 def rozislaty(sock, zapusk, ryadky, k):
@@ -94,7 +94,7 @@ def cherez_broker(args):
         with open(ETALON, encoding="utf-8") as f:
             etalon = json.load(f)
     else:
-        print("⚠️  etalon.json немає - спершу `python koordynator.py --poslidovno`; "
+        print("Увага: etalon.json немає - спершу `python koordynator.py --poslidovno`; "
               "без нього не буде ні прискорення, ні перевірки результату")
 
     H, k = mandelbrot.H, args.shmatok
@@ -112,7 +112,7 @@ def cherez_broker(args):
                     zapyt(sock, {"dia": "ochystyty", "cherga": q})
                 st0 = zapyt(sock, {"dia": "stan"})["lichylnyky"]
                 if obryv is not None:
-                    print(f"[координатор] зв'язок відновлено за {time.perf_counter()-obryv:.3f} с · "
+                    print(f"[координатор] зв'язок відновлено за {time.perf_counter()-obryv:.3f} с, "
                           f"зберіг {stat['gotovo']} із {H} рядків")
                     obryv = None
                 pochatok = time.perf_counter()
@@ -122,7 +122,7 @@ def cherez_broker(args):
                     zavdan = rozislaty(sock, zapusk, ryadky, k)
                 finally:
                     t_rozsylka += time.perf_counter() - pochatok
-                print(f"[координатор] запуск {zapusk} · завдань {zavdan} по {k} рядк. · "
+                print(f"[координатор] запуск {zapusk}, завдань {zavdan} по {k} рядк., "
                       f"розсилка разом {t_rozsylka:.2f} с")
                 zibraty(sock, args, zapusk, ryadky, stat)
                 if not sproba:
@@ -134,7 +134,7 @@ def cherez_broker(args):
                 break
             if obryv is None:
                 obryv = time.perf_counter()
-                print(f"[координатор] брокер недоступний ({type(e).__name__}) · "
+                print(f"[координатор] брокер недоступний ({type(e).__name__}), "
                       f"зібрано {stat['gotovo']} із {H} рядків")
             if sproba == args.povtory:
                 break
@@ -147,20 +147,20 @@ def cherez_broker(args):
     print()
     print(f"час через брокер: {chas:.2f} с  (з них розсилка завдань {t_rozsylka:.2f} с)")
     if etalon and not brakuie:
-        print(f"послідовно (еталон): {etalon['chas']:.2f} с · прискорення ×{etalon['chas'] / chas:.2f}")
-    print("обслужили: " + (" · ".join(f"{p}: {n}" for p, n in sorted(stat["hto"].items())) or "-"))
-    print(f"дій через брокер: {povidomlen if povidomlen is not None else 'лічильники перервано'} · "
+        print(f"послідовно (еталон): {etalon['chas']:.2f} с, прискорення ×{etalon['chas'] / chas:.2f}")
+    print("обслужили: " + (", ".join(f"{p}: {n}" for p, n in sorted(stat["hto"].items())) or "-"))
+    print(f"дій через брокер: {povidomlen if povidomlen is not None else 'лічильники перервано'}, "
           f"дублікатів: {stat['dublikativ']}"
-          + (f" · чужих (з минулого запуску): {stat['chuzhykh']}" if stat["chuzhykh"] else ""))
+          + (f", чужих (з минулого запуску): {stat['chuzhykh']}" if stat["chuzhykh"] else ""))
     if brakuie:
-        sys.exit(f"❌ бракує рядків: {len(brakuie)} (перші: {brakuie[:8]})")
+        sys.exit(f"Помилка: бракує рядків: {len(brakuie)} (перші: {brakuie[:8]})")
     suma = kontrolna_suma(ryadky)
-    print(f"зібрано {stat['gotovo']}/{H} рядків · контрольна сума {suma}")
+    print(f"зібрано {stat['gotovo']}/{H} рядків, контрольна сума {suma}")
     if not etalon:
         sys.exit("Немає еталона для перевірки")
     if suma != etalon["suma"]:
-        sys.exit("❌ результат НЕ збігається з послідовним")
-    print("✔ результат збігається з послідовним")
+        sys.exit("Помилка: результат НЕ збігається з послідовним")
+    print("OK: результат збігається з послідовним")
 
 
 def main():

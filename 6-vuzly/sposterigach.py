@@ -24,7 +24,7 @@ def main():
 
     sock = pidkliuchytys(args.port)
     nadislaty(sock, {"dia": "pidpysatys", "tema": args.tema})
-    print(f"[{args.imya}] слухаю тему «{args.tema}»…")
+    print(f"[{args.imya}] слухаю тему «{args.tema}»...")
     otrymano = 0
     try:
         while True:
@@ -35,8 +35,8 @@ def main():
             otrymano += 1
             d = m["dani"]
             if isinstance(d, dict) and "gotovo" in d:
-                smuga = "█" * round(20 * d["gotovo"] / d["vsogo"])
-                print(f"[{args.imya}] {d['zapusk']} {smuga:<20} {d['gotovo']}/{d['vsogo']} · від {d['vid']}")
+                smuga = "#" * round(20 * d["gotovo"] / d["vsogo"])
+                print(f"[{args.imya}] {d['zapusk']} {smuga:<20} {d['gotovo']}/{d['vsogo']}, від {d['vid']}")
             else:
                 print(f"[{args.imya}] {m}")
     except KeyboardInterrupt:

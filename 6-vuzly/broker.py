@@ -123,7 +123,7 @@ class Broker:
                 self.poklasty(cherga, dani, na_pochatok=True)
                 self.lich["за таймаутом"] += 1
                 chas = datetime.now().isoformat(timespec="milliseconds")
-                print(f"{chas} [брокер] {dani['zapusk']} · рядки {dani['y0']}-{dani['y1']-1} "
+                print(f"{chas} [брокер] {dani['zapusk']}, рядки {dani['y0']}-{dani['y1']-1} "
                       f"без підтвердження {zaraz - vydano:.3f} с - повертаю в чергу")
 
     def storozh(self):
@@ -298,8 +298,8 @@ def main():
         threading.Thread(target=broker.storozh, daemon=True).start()
         print(f"[брокер] таймаут видимості {args.vydymist:g} с")
     rezhym = "з підтвердженням" if args.pidtverdzhennya else "без підтвердження"
-    merezha = f" · мережа +{args.merezha_ms:g} мс" if args.merezha_ms else ""
-    print(f"[брокер] слухаю {args.host}:{args.port} · {rezhym}{merezha}")
+    merezha = f", мережа +{args.merezha_ms:g} мс" if args.merezha_ms else ""
+    print(f"[брокер] слухаю {args.host}:{args.port}, {rezhym}{merezha}")
     s.settimeout(0.5)                      # щоб Ctrl+C спрацьовував і на Windows
     try:
         while True:
@@ -312,7 +312,7 @@ def main():
                              daemon=True).start()
     except KeyboardInterrupt:
         st = broker.stan()
-        print(f"\n[брокер] зупинено · черги {st['cherhy']} · {st['lichylnyky']}")
+        print(f"\n[брокер] зупинено, черги {st['cherhy']}, {st['lichylnyky']}")
     finally:
         s.close()
 
