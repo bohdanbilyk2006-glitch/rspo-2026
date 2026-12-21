@@ -1,13 +1,13 @@
 """Координатор двофазної фіксації: один переказ між трьома банками.
 
-    python koordynator_2pc.py                                   # U1 −200, U2 +150, U3 +50
-    python koordynator_2pc.py --suma 5000                       # у U1 стільки немає → «ні»
+    python koordynator_2pc.py                                   # U1 -200, U2 +150, U3 +50
+    python koordynator_2pc.py --suma 5000                       # у U1 стільки немає -> «ні»
     python koordynator_2pc.py --vpasty pislia-holosuvannia      # упасти між фазами
     python koordynator_2pc.py --vpasty pislia-pershoho-rishennia  # упасти, сказавши рішення лише U1
     python koordynator_2pc.py --vidnovyty                       # після падіння: дочитати журнал і завершити
 
-Фаза 1: усім «підготуйтесь» → кожен голосує «так» або «ні».
-Фаза 2: усі «так» → «фіксуємо»; хоч одне «ні» або мовчання → «скасовуємо».
+Фаза 1: усім «підготуйтесь» -> кожен голосує «так» або «ні».
+Фаза 2: усі «так» -> «фіксуємо»; хоч одне «ні» або мовчання -> «скасовуємо».
 Рішення координатор записує у zhurnal-koordynatora.txt ДО того, як розсилати.
 """
 
@@ -39,9 +39,9 @@ def rozislaty(tx, rishennia, komu, t0):
     for imya in komu:
         try:
             zapyt(UCHASNYKY[imya], {"dia": dia, "tx": tx})
-            print(f"{chas(t0)}  → {imya}: {dia}")
+            print(f"{chas(t0)}  -> {imya}: {dia}")
         except OSError as e:
-            print(f"{chas(t0)}  → {imya}: недоступний ({type(e).__name__}) - доведеться повторити")
+            print(f"{chas(t0)}  -> {imya}: недоступний ({type(e).__name__}) - доведеться повторити")
 
 
 def tranzaktsiia(args):
@@ -59,10 +59,10 @@ def tranzaktsiia(args):
             holosy[imya] = v["holos"]
         except OSError as e:
             holosy[imya] = f"мовчить ({type(e).__name__})"
-        print(f"{chas(t0)}  ← {imya}: {holosy[imya]}")
+        print(f"{chas(t0)}  <- {imya}: {holosy[imya]}")
 
     if args.vpasty == "pislia-holosuvannia":
-        print(f"{chas(t0)}  💥 координатор падає: голоси зібрано, рішення ніхто не почув")
+        print(f"{chas(t0)}  координатор падає: голоси зібрано, рішення ніхто не почув")
         os._exit(1)
 
     # ---- фаза 2
@@ -72,7 +72,7 @@ def tranzaktsiia(args):
     komu = [i for i in delty if holosy.get(i) == "tak" or rishennia == "zafiksovano"]
     if args.vpasty == "pislia-pershoho-rishennia":
         rozislaty(tx, rishennia, komu[:1], t0)
-        print(f"{chas(t0)}  💥 координатор падає: рішення почув лише {komu[0]}")
+        print(f"{chas(t0)}  координатор падає: рішення почув лише {komu[0]}")
         os._exit(1)
     rozislaty(tx, rishennia, komu, t0)
     pysaty({"tx": tx, "podiya": "kinets"})
@@ -102,9 +102,9 @@ def vidnovyty():
         if s["rishennia"] is None:
             s["rishennia"] = "skasovano"
             pysaty({"tx": tx, "podiya": "rishennia", "rishennia": "skasovano"})
-            print(f"{tx}: рішення в журналі немає → СКАСОВУЄМО (ніхто не міг його почути)")
+            print(f"{tx}: рішення в журналі немає -> СКАСОВУЄМО (ніхто не міг його почути)")
         else:
-            print(f"{tx}: у журналі рішення «{s['rishennia']}» → розсилаю всім ще раз")
+            print(f"{tx}: у журналі рішення «{s['rishennia']}» -> розсилаю всім ще раз")
         rozislaty(tx, s["rishennia"], list(s["delty"]), t0)
         pysaty({"tx": tx, "podiya": "kinets"})
 

@@ -4,9 +4,9 @@
     python uchasnyk.py --imya U2
     python uchasnyk.py --imya U3
     python uchasnyk.py --imya U2 --holos ni           # завжди голосує «ні»
-    python uchasnyk.py --imya U3 --samovilno-cherez 5  # ⭐2: сам скасує, прочекавши 5 с
-    python uchasnyk.py --imya U1 --bez-zhurnalu        # ⭐3: нічого не пише на диск
-    python uchasnyk.py --imya U2 --rozpytaty-cherez 2 # ⭐4: через 2 с опитає інші банки
+    python uchasnyk.py --imya U3 --samovilno-cherez 5  # сам скасує, прочекавши 5 с
+    python uchasnyk.py --imya U1 --bez-zhurnalu        # нічого не пише на диск
+    python uchasnyk.py --imya U2 --rozpytaty-cherez 2 # через 2 с опитає інші банки
 
 На рахунку спершу 1000 грн. Кожен крок протоколу учасник записує в zhurnal-<ім'я>.txt
 (журнал попереднього запису): після перезапуску він пам'ятає, що вже пообіцяв.
@@ -52,7 +52,7 @@ class Uchasnyk:
         self.zamok = threading.Lock()
         self.zalyshok = POCHATKOVYI
         self.gotovyi = None                  # {"tx", "delta", "z"} - пообіцяли й чекаємо
-        self.rishennia = {}                  # tx → "zafiksovano" / "skasovano"
+        self.rishennia = {}                  # tx -> "zafiksovano" / "skasovano"
         self.vidnovyty()
 
     def druk(self, tekst):
@@ -82,9 +82,9 @@ class Uchasnyk:
                         self.gotovyi = None
                 elif z["podiya"] == "operatsiia":
                     self.zalyshok += z["delta"]
-        stan = (f"⚠ ГОТОВИЙ по {self.gotovyi['tx']} - рішення не знаю, рахунок заблоковано"
+        stan = (f"ГОТОВИЙ по {self.gotovyi['tx']} - рішення не знаю, рахунок заблоковано"
                 if self.gotovyi else "вільний")
-        self.druk(f"відновлено з журналу: залишок {self.zalyshok} грн · {stan}")
+        self.druk(f"відновлено з журналу: залишок {self.zalyshok} грн, {stan}")
 
     def zavershyty(self, tx, rishennia, chomu=""):
         with self.zamok:
@@ -98,19 +98,19 @@ class Uchasnyk:
             self.gotovyi = None
             self.rishennia[tx] = rishennia
             self.pysaty({"tx": tx, "podiya": rishennia, "delta": delta, "chas": time.time()})
-        znak = "✔ ЗАФІКСОВАНО" if rishennia == "zafiksovano" else "✖ СКАСОВАНО"
-        self.druk(f"{znak} {tx} ({delta:+d} грн) · залишок {self.zalyshok} грн · "
+        znak = "ЗАФІКСОВАНО" if rishennia == "zafiksovano" else "СКАСОВАНО"
+        self.druk(f"{znak} {tx} ({delta:+d} грн), залишок {self.zalyshok} грн, "
                   f"рахунок був заблокований {chekav:.1f} с{chomu}")
 
     def storozh(self):
-        """⭐2: скасувати самовільно, якщо рішення не приходить."""
+        """скасувати самовільно, якщо рішення не приходить."""
         while True:
             time.sleep(0.2)
             g = self.gotovyi
             if g and time.time() - g["z"] > self.args.samovilno_cherez:
-                self.druk(f"⚠ рішення по {g['tx']} немає {self.args.samovilno_cherez:g} с - "
+                self.druk(f"Увага: рішення по {g['tx']} немає {self.args.samovilno_cherez:g} с - "
                           f"СКАСОВУЮ САМ (хоча обіцяв «так»)")
-                self.zavershyty(g["tx"], "skasovano", " · самовільно")
+                self.zavershyty(g["tx"], "skasovano", ", самовільно")
 
     def rozpytuvaty(self):
         while True:
@@ -128,7 +128,7 @@ class Uchasnyk:
                 except OSError:
                     continue
                 if v.get("rishennia") in ("zafiksovano", "skasovano"):
-                    self.zavershyty(g["tx"], v["rishennia"], f" · рішення від {imya}")
+                    self.zavershyty(g["tx"], v["rishennia"], f", рішення від {imya}")
                     break
             else:
                 self.druk(f"{g['tx']}: ніхто не повідомив рішення, чекаю далі")
@@ -208,10 +208,10 @@ def main():
     p.add_argument("--imya", choices=sorted(UCHASNYKY), required=True)
     p.add_argument("--holos", choices=["tak", "ni"], default="tak", help="як голосувати")
     p.add_argument("--samovilno-cherez", type=float, default=0,
-                   help="⭐2: скасувати самому, якщо рішення немає стільки секунд")
-    p.add_argument("--bez-zhurnalu", action="store_true", help="⭐3: не писати журнал на диск")
+                   help="скасувати самому, якщо рішення немає стільки секунд")
+    p.add_argument("--bez-zhurnalu", action="store_true", help="не писати журнал на диск")
     p.add_argument("--rozpytaty-cherez", type=float, default=0,
-                   help="⭐4: через скільки секунд почати опитувати інших учасників")
+                   help="через скільки секунд почати опитувати інших учасників")
     args = p.parse_args()
 
     u = Uchasnyk(args)
@@ -224,9 +224,9 @@ def main():
     s.bind((HOST, u.port))
     s.listen(16)
     s.settimeout(0.5)
-    u.druk(f"слухаю :{u.port} · залишок {u.zalyshok} грн"
-           + (" · голосую завжди НІ" if args.holos == "ni" else "")
-           + (" · БЕЗ журналу" if args.bez_zhurnalu else ""))
+    u.druk(f"слухаю :{u.port}, залишок {u.zalyshok} грн"
+           + (", голосую завжди НІ" if args.holos == "ni" else "")
+           + (", БЕЗ журналу" if args.bez_zhurnalu else ""))
     try:
         while True:
             try:
