@@ -56,14 +56,14 @@ def main():
             prav = bool(f())
         except Exception as e:                       # noqa: BLE001
             prav = False
-            pidkazka = f"{type(e).__name__}: {e} · {pidkazka}"
+            pidkazka = f"{type(e).__name__}: {e}, {pidkazka}"
         ok += prav
-        print(f"  {'✔' if prav else '❌'} {nazva}")
+        print(f"  {'OK' if prav else 'Помилка'} {nazva}")
         if not prav:
             print(f"      підказка: {pidkazka}")
     print(f"\nпройдено {ok} з {len(TESTY)}")
     if ok == len(TESTY):
-        print("✔ злиття не губить записів - перезапустіть репліки й повторіть розрив")
+        print("OK: злиття не губить записів - перезапустіть репліки й повторіть розрив")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Репліка сховища «ключ → значення»: асинхронна реплікація, розрив мережі, кворум.
+"""Репліка сховища «ключ -> значення»: асинхронна реплікація, розрив мережі, кворум.
 
     python replika.py --imya R1
     python replika.py --imya R2
@@ -51,7 +51,7 @@ class Replika:
         self.zatrymka = args.zatrymka_ms / 1000
         self.obyednaty = zlyttia.ostannia if args.lww else zlyttia.obyednaty
         self.susidy = {i: v[0] for i, v in REPLIKY.items() if i != self.imya}
-        self.dani = {}                       # ключ → {"znach", "ts", "vuzol"}
+        self.dani = {}                       # ключ -> {"znach", "ts", "vuzol"}
         self.rozirvano = set()               # з ким зараз немає зв'язку
         self.zamok = threading.Lock()
         self.lich = {"записів": 0, "реплікацій прийнято": 0, "реплікацій загублено в розриві": 0}
@@ -104,7 +104,7 @@ class Replika:
                              args=(imya, kliuch, versiya, self.zatrymka), daemon=True).start()
 
     def replikuvaty_z_kvorumom(self, kliuch, versiya, W):
-        """Чекати, доки W−1 сусідів підтвердять; решті - асинхронно."""
+        """Чекати, доки W-1 сусідів підтвердять; решті - асинхронно."""
         potribno = W - 1
         if potribno <= 0:
             self.replikuvaty_asynkhronno(kliuch, versiya)
@@ -174,11 +174,11 @@ class Replika:
             return {"ok": True, "zminylos": zminylos}
         if dia == "rozryv":
             self.rozirvano = set(z["z"]) - {self.imya}
-            self.druk(f"✂ розрив: немає зв'язку з {', '.join(sorted(self.rozirvano)) or 'ніким'}")
+            self.druk(f"розрив: немає зв'язку з {', '.join(sorted(self.rozirvano)) or 'ніким'}")
             return {"ok": True}
         if dia == "zyednaty":
             self.rozirvano = set()
-            self.druk("🔗 зв'язок відновлено - розсилаю все, що маю")
+            self.druk("зв'язок відновлено - розсилаю все, що маю")
             self.antyentropiia()
             return {"ok": True}
         if dia == "stan":
@@ -217,7 +217,7 @@ def main():
     s.bind((HOST, r.port))
     s.listen(64)
     s.settimeout(0.5)
-    r.druk(f"слухаю {HOST}:{r.port} · реплікація +{args.zatrymka_ms:g} мс · годинник {r.zsuv:+.1f} с · "
+    r.druk(f"слухаю {HOST}:{r.port}, реплікація +{args.zatrymka_ms:g} мс, годинник {r.zsuv:+.1f} с, "
            f"злиття: {r.obyednaty.__doc__.strip().splitlines()[0]}")
     try:
         while True:
@@ -227,7 +227,7 @@ def main():
                 continue
             threading.Thread(target=r.zyednannia, args=(conn,), daemon=True).start()
     except KeyboardInterrupt:
-        r.druk(f"зупинено · {r.lich}")
+        r.druk(f"зупинено, {r.lich}")
     finally:
         s.close()
 

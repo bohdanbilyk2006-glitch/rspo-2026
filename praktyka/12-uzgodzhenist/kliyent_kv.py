@@ -50,22 +50,22 @@ def main():
         v = zapyt(port(a.do), {"dia": a.dia, "kliuch": kliuch, "znach": znach, "W": a.W}, taimaut=6)
         dt = (time.perf_counter() - t0) * 1000
         if v["ok"]:
-            print(f"✔ {a.do}, W={a.W}, за {dt:.0f} мс → {opysaty(v['versiya'])}")
+            print(f"OK: {a.do}, W={a.W}, за {dt:.0f} мс -> {opysaty(v['versiya'])}")
         else:
-            print(f"❌ {a.do}, W={a.W}, за {dt:.0f} мс: {v['chomu']}")
+            print(f"Помилка: {a.do}, W={a.W}, за {dt:.0f} мс: {v['chomu']}")
     elif a.dia == "chytaty":
         t0 = time.perf_counter()
         v = zapyt(port(a.z), {"dia": "chytaty", "kliuch": a.arg[0], "R": a.R}, taimaut=6)
         dt = (time.perf_counter() - t0) * 1000
         if v["ok"]:
-            print(f"{'+'.join(v['vid'])}, R={a.R}, за {dt:.0f} мс → {opysaty(v['versiya'])}")
+            print(f"{'+'.join(v['vid'])}, R={a.R}, за {dt:.0f} мс -> {opysaty(v['versiya'])}")
         else:
-            print(f"❌ {a.z}, R={a.R}, за {dt:.0f} мс: {v['chomu']}")
+            print(f"Помилка: {a.z}, R={a.R}, за {dt:.0f} мс: {v['chomu']}")
     elif a.dia == "stan":
         for imya in REPLIKY:
             try:
                 st = zapyt(port(imya), {"dia": "stan"})
-                rozryv = f" · ✂ без зв'язку з {', '.join(st['rozirvano'])}" if st["rozirvano"] else ""
+                rozryv = f", без зв'язку з {', '.join(st['rozirvano'])}" if st["rozirvano"] else ""
                 print(f"{imya}{rozryv}")
                 for k, v in sorted(st["dani"].items()):
                     print(f"   {k}: {opysaty(v)}")
@@ -77,7 +77,7 @@ def main():
         kliuch = "vikno-test"
         vikna = []
         for i in range(a.raz):
-            znach = f"значення {i} · {time.time():.3f}"
+            znach = f"значення {i}, {time.time():.3f}"
             t0 = time.perf_counter()
             v = zapyt(port(a.do), {"dia": "zapysaty", "kliuch": kliuch, "znach": znach})
             if not v["ok"]:
@@ -90,19 +90,19 @@ def main():
                     sys.exit(f"за 5 с {a.z} так і не побачив запису - розрив?")
                 time.sleep(0.002)
             vikna.append((time.perf_counter() - t0) * 1000)
-        print(f"вікно {a.do} → {a.z}, {a.raz} разів: медіана {statistics.median(vikna):.0f} мс · "
-              f"мін {min(vikna):.0f} · макс {max(vikna):.0f}")
+        print(f"вікно {a.do} -> {a.z}, {a.raz} разів: медіана {statistics.median(vikna):.0f} мс, "
+              f"мін {min(vikna):.0f}, макс {max(vikna):.0f}")
     elif a.dia == "rozryv":
         vidrizani = set(a.arg)
         reshta = set(REPLIKY) - vidrizani
         for imya in REPLIKY:
             z = reshta if imya in vidrizani else vidrizani
             zapyt(port(imya), {"dia": "rozryv", "z": sorted(z)})
-        print(f"✂ {' + '.join(sorted(vidrizani))} | {' + '.join(sorted(reshta))} - зв'язку між ними немає")
+        print(f"{' + '.join(sorted(vidrizani))} | {' + '.join(sorted(reshta))} - зв'язку між ними немає")
     elif a.dia == "zyednaty":
         for imya in REPLIKY:
             zapyt(port(imya), {"dia": "zyednaty"})
-        print("🔗 зв'язок відновлено; репліки обмінюються даними (зачекайте ~1 с і дивіться `stan`)")
+        print("зв'язок відновлено; репліки обмінюються даними (зачекайте ~1 с і дивіться `stan`)")
 
 
 if __name__ == "__main__":
