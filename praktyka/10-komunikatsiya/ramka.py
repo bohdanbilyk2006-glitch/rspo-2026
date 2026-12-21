@@ -17,7 +17,7 @@ import os
 import socket
 import struct
 
-HOST = os.environ.get("BROKER_HOST", "127.0.0.1")   # у контейнерах — ім'я служби брокера
+HOST = os.environ.get("BROKER_HOST", "127.0.0.1")   # у контейнерах - ім'я служби брокера
 
 
 def nadislaty(sock, obj):
@@ -55,6 +55,6 @@ def pidkliuchytys(port, taimaut=None):
 
 
 def zapyt(sock, obj):
-    """Надіслати запит і дочекатись відповіді — синхронно, як RPC."""
+    """Надіслати запит і дочекатись відповіді - синхронно, як RPC."""
     nadislaty(sock, obj)
     return otrymaty(sock)
