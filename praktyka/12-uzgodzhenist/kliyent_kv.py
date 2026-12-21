@@ -24,7 +24,7 @@ def port(imya):
 
 def opysaty(versiya):
     if versiya is None:
-        return "— (ключа немає)"
+        return "- (ключа немає)"
     z = versiya["znach"]
     if isinstance(z, list):
         teksty = "; ".join(f"{e['tekst']} [{e['vuzol']}]" for e in z)
@@ -87,7 +87,7 @@ def main():
                 if r["versiya"] and r["versiya"]["znach"] == znach:
                     break
                 if time.perf_counter() - t0 > 5:
-                    sys.exit(f"за 5 с {a.z} так і не побачив запису — розрив?")
+                    sys.exit(f"за 5 с {a.z} так і не побачив запису - розрив?")
                 time.sleep(0.002)
             vikna.append((time.perf_counter() - t0) * 1000)
         print(f"вікно {a.do} → {a.z}, {a.raz} разів: медіана {statistics.median(vikna):.0f} мс · "
@@ -98,7 +98,7 @@ def main():
         for imya in REPLIKY:
             z = reshta if imya in vidrizani else vidrizani
             zapyt(port(imya), {"dia": "rozryv", "z": sorted(z)})
-        print(f"✂ {' + '.join(sorted(vidrizani))} | {' + '.join(sorted(reshta))} — зв'язку між ними немає")
+        print(f"✂ {' + '.join(sorted(vidrizani))} | {' + '.join(sorted(reshta))} - зв'язку між ними немає")
     elif a.dia == "zyednaty":
         for imya in REPLIKY:
             zapyt(port(imya), {"dia": "zyednaty"})

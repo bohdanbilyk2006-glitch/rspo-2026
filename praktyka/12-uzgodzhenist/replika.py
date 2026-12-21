@@ -4,15 +4,15 @@
     python replika.py --imya R2
     python replika.py --imya R3
 
-Три репліки знають одна одну (порти 50051–50053). Запис, що прийшов на репліку,
-застосовується одразу, а сусідам летить **потім** — через --zatrymka-ms (типово 300 мс,
+Три репліки знають одна одну (порти 50051-50053). Запис, що прийшов на репліку,
+застосовується одразу, а сусідам летить **потім** - через --zatrymka-ms (типово 300 мс,
 як повільний канал між дата-центрами). Отримавши чужу версію, репліка зливає її зі своєю
 функцією `obyednaty` з `zlyttia.py`.
 
 Годинник R3 навмисно поспішає на 0,5 с (--zsuv): від нього залежить, чий запис «новіший».
 
-Команди надсилає `kliyent_kv.py`; протокол — один рядок JSON на запит і на відповідь.
-Зупинити — Ctrl+C.
+Команди надсилає `kliyent_kv.py`; протокол - один рядок JSON на запит і на відповідь.
+Зупинити - Ctrl+C.
 """
 
 import argparse
@@ -104,7 +104,7 @@ class Replika:
                              args=(imya, kliuch, versiya, self.zatrymka), daemon=True).start()
 
     def replikuvaty_z_kvorumom(self, kliuch, versiya, W):
-        """Чекати, доки W−1 сусідів підтвердять; решті — асинхронно."""
+        """Чекати, доки W−1 сусідів підтвердять; решті - асинхронно."""
         potribno = W - 1
         if potribno <= 0:
             self.replikuvaty_asynkhronno(kliuch, versiya)
@@ -125,7 +125,7 @@ class Replika:
         return pidtverdyly[0] >= potribno, pidtverdyly[0]
 
     def antyentropiia(self):
-        """Після відновлення зв'язку — розіслати все, що маємо (з тією ж затримкою)."""
+        """Після відновлення зв'язку - розіслати все, що маємо (з тією ж затримкою)."""
         with self.zamok:
             kopiia = dict(self.dani)
         for kliuch, versiya in kopiia.items():
@@ -142,7 +142,7 @@ class Replika:
             versiya = self.zastosuvaty_lokalno(z["kliuch"], dia, z["znach"])
             ok, pidtv = self.replikuvaty_z_kvorumom(z["kliuch"], versiya, W)
             if not ok:
-                return {"ok": False, "chomu": f"кворуму немає: підтвердили {pidtv} з {W - 1} — "
+                return {"ok": False, "chomu": f"кворуму немає: підтвердили {pidtv} з {W - 1} - "
                                               f"але запис уже лежить на {self.imya}"}
             return {"ok": True, "versiya": versiya}
         if dia == "chytaty":
@@ -178,7 +178,7 @@ class Replika:
             return {"ok": True}
         if dia == "zyednaty":
             self.rozirvano = set()
-            self.druk("🔗 зв'язок відновлено — розсилаю все, що маю")
+            self.druk("🔗 зв'язок відновлено - розсилаю все, що маю")
             self.antyentropiia()
             return {"ok": True}
         if dia == "stan":
