@@ -64,7 +64,7 @@ def stan_sluzhby(port):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=PORT_SLUZHBY,
-                   help="50007 — напряму до служби, 50010 — через ненадійну мережу")
+                   help="50007 - напряму до служби, 50010 - через ненадійну мережу")
     p.add_argument("--port-sluzhby", type=int, default=PORT_SLUZHBY,
                    help="прямий порт служби для читання стану журналу")
     p.add_argument("--kilkist", type=int, default=10, help="скільки замірів надіслати")
@@ -82,13 +82,13 @@ def main():
     if args.taimaut is not None and (not math.isfinite(args.taimaut) or args.taimaut <= 0):
         p.error("--taimaut має бути додатним скінченним числом")
 
-    print(f"[клієнт] порт {args.port} · таймаут {args.taimaut} · спроб {args.sprob}"
-          f" · ключ {'так' if args.kliuch else 'ні'}")
+    print(f"[клієнт] порт {args.port}, таймаут {args.taimaut}, спроб {args.sprob}"
+          f", ключ {'так' if args.kliuch else 'ні'}")
     try:
         pochatok = stan_sluzhby(args.port_sluzhby)["vsogo"]
     except POMYLKY_OBMINU as e:
         pochatok = None
-        print(f"[служба] початковий стан недоступний · {e}")
+        print(f"[служба] початковий стан недоступний, {e}")
 
     nadislano = 0
     povtoriv = 0
@@ -105,26 +105,26 @@ def main():
             vidpovid, sprob = poslaty_z_povtoramy(args.port, zapyt, args.taimaut, args.sprob)
         except POMYLKY_OBMINU as e:
             povtoriv += args.sprob - 1
-            print(f"  {i + 1:>3}. ❌ {type(e).__name__}: {e}"
-                  f" · {1000 * (time.perf_counter() - t0):.0f} мс · спроб {args.sprob}")
+            print(f"  {i + 1:>3}. Помилка: {type(e).__name__}: {e}"
+                  f", {1000 * (time.perf_counter() - t0):.0f} мс, спроб {args.sprob}")
         else:
             nadislano += 1
             povtoriv += sprob - 1
-            print(f"  {i + 1:>3}. {vidpovid} · {1000 * (time.perf_counter() - t0):.0f} мс"
-                  + (f" · спроб {sprob}" if sprob > 1 else ""))
+            print(f"  {i + 1:>3}. {vidpovid}, {1000 * (time.perf_counter() - t0):.0f} мс"
+                  + (f", спроб {sprob}" if sprob > 1 else ""))
 
     zagalom = time.perf_counter() - t_start
     print(f"\n[клієнт] надіслано успішно {nadislano} з {args.kilkist}"
-          f" · помилок {args.kilkist - nadislano} · зайвих спроб {povtoriv} · разом {zagalom:.3f} с")
+          f", помилок {args.kilkist - nadislano}, зайвих спроб {povtoriv}, разом {zagalom:.3f} с")
 
     try:
         stan = stan_sluzhby(args.port_sluzhby)
     except POMYLKY_OBMINU as e:
-        print(f"[служба] кінцевий стан недоступний · {e}")
+        print(f"[служба] кінцевий стан недоступний, {e}")
         return
 
     print(f"[служба] у журналі записів: {stan['vsogo']}"
-          f" · унікальних ключів: {stan['unikalnyh_kliuchiv']}")
+          f", унікальних ключів: {stan['unikalnyh_kliuchiv']}")
     if pochatok is None:
         return
     dodano = stan["vsogo"] - pochatok
@@ -134,13 +134,13 @@ def main():
 
     print(f"[служба] додано за цей запуск: {dodano}")
     if dodano > args.kilkist:
-        print(f"⚠️  ДУБЛІКАТИ: щонайменше {dodano - args.kilkist} зайвих записів")
+        print(f"ДУБЛІКАТИ: щонайменше {dodano - args.kilkist} зайвих записів")
     elif dodano > nadislano:
-        print(f"⚠️  НЕВИЗНАЧЕНІСТЬ: у журналі додалося {dodano}, підтверджень {nadislano}")
+        print(f"НЕВИЗНАЧЕНІСТЬ: у журналі додалося {dodano}, підтверджень {nadislano}")
     elif dodano < args.kilkist:
-        print(f"⚠️  У журналі додалося {dodano} із {args.kilkist} очікуваних записів")
+        print(f"Увага: у журналі додалося {dodano} із {args.kilkist} очікуваних записів")
     elif dodano == nadislano:
-        print("✔ рівно стільки, скільки надсилали")
+        print("OK: рівно стільки, скільки надсилали")
 
 
 if __name__ == "__main__":

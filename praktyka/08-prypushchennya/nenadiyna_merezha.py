@@ -1,7 +1,7 @@
-"""Ненадійна мережа — проксі, що стоїть між клієнтом і службою й ламає її.
+"""Ненадійна мережа - проксі, що стоїть між клієнтом і службою й ламає її.
 
 Клієнт нічого про це не знає: він просто звертається на інший порт.
-Саме так виглядає реальність — код клієнта не змінюється, змінюється мережа.
+Саме так виглядає реальність - код клієнта не змінюється, змінюється мережа.
 
 Запуск (у третьому терміналі, служба вже має працювати):
 
@@ -11,14 +11,14 @@
     python nenadiyna_merezha.py --shvydkist 200
     python nenadiyna_merezha.py --vidmova
 
-Що яке ламає (нумерація — вісім хибних припущень):
+Що яке ламає (нумерація - вісім хибних припущень):
 
     --zatrymka MS          №2 «затримка нульова»
     --shvydkist BAJT       №3 «пропускна здатність нескінченна», №7 «передавання безкоштовне»
-    --obryv-vidrazu P      №1 «мережа надійна» — запит НЕ дійшов, повтор безпечний
-    --vtratyty-vidpovid P  №1 «мережа надійна» — запит дійшов, відповідь загубилась.
-                           ⚠️ Найцікавіший випадок: повтор створює ДУБЛІКАТ
-    --vidmova              служба ніби впала — з'єднання відхиляється
+    --obryv-vidrazu P      №1 «мережа надійна» - запит НЕ дійшов, повтор безпечний
+    --vtratyty-vidpovid P  №1 «мережа надійна» - запит дійшов, відповідь загубилась.
+                           Найцікавіший випадок: повтор створює ДУБЛІКАТ
+    --vidmova              служба ніби впала - з'єднання відхиляється
 """
 
 import argparse
@@ -41,7 +41,7 @@ def perekachaty(zvidky, kudy, zatrymka_ms, shvydkist, vtratyty_p, mitka, stat):
                 time.sleep(zatrymka_ms / 1000)
             if vtratyty_p and random.random() < vtratyty_p:
                 stat["vtracheno"] += 1
-                print(f"[мережа] {mitka}: загублено {len(dani)} Б — рвемо з'єднання")
+                print(f"[мережа] {mitka}: загублено {len(dani)} Б - рвемо з'єднання")
                 break
             if shvydkist:
                 for i in range(0, len(dani), 64):
@@ -63,7 +63,7 @@ def perekachaty(zvidky, kudy, zatrymka_ms, shvydkist, vtratyty_p, mitka, stat):
 def obsluzhyty(kliyent, args, stat):
     if args.obryv_vidrazu and random.random() < args.obryv_vidrazu:
         stat["obirvano"] += 1
-        print("[мережа] обрив до служби — запит не дійшов")
+        print("[мережа] обрив до служби - запит не дійшов")
         kliyent.close()
         return
     try:
@@ -75,10 +75,10 @@ def obsluzhyty(kliyent, args, stat):
 
     t1 = threading.Thread(target=perekachaty,
                           args=(kliyent, sluzhba, args.zatrymka, args.shvydkist,
-                                0.0, "клієнт→служба", stat), daemon=True)
+                                0.0, "клієнт->служба", stat), daemon=True)
     t2 = threading.Thread(target=perekachaty,
                           args=(sluzhba, kliyent, args.zatrymka, args.shvydkist,
-                                args.vtratyty_vidpovid, "служба→клієнт", stat), daemon=True)
+                                args.vtratyty_vidpovid, "служба->клієнт", stat), daemon=True)
     t1.start()
     t2.start()
     t1.join()
@@ -116,18 +116,18 @@ def main():
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind((HOST, args.slukhaty))
     s.listen(8)
-    print(f"[мережа] клієнт → {HOST}:{args.slukhaty} → служба :{args.kudy}")
-    print(f"[мережа] затримка {args.zatrymka} мс · швидкість "
-          f"{args.shvydkist or '∞'} Б/с · втрата відповіді {args.vtratyty_vidpovid} "
-          f"· обрив до служби {args.obryv_vidrazu}")
+    print(f"[мережа] клієнт -> {HOST}:{args.slukhaty} -> служба :{args.kudy}")
+    print(f"[мережа] затримка {args.zatrymka} мс, швидкість "
+          f"{str(args.shvydkist) + ' Б/с' if args.shvydkist else 'без обмежень'}, втрата відповіді {args.vtratyty_vidpovid},"
+          f" обрив до служби {args.obryv_vidrazu}")
     try:
         while True:
             kliyent, _ = s.accept()
             threading.Thread(target=obsluzhyty, args=(kliyent, args, stat),
                              daemon=True).start()
     except KeyboardInterrupt:
-        print(f"\n[мережа] перекачано {stat['bajt']} Б · загублено відповідей "
-              f"{stat['vtracheno']} · обірвано до служби {stat['obirvano']}")
+        print(f"\n[мережа] перекачано {stat['bajt']} Б, загублено відповідей "
+              f"{stat['vtracheno']}, обірвано до служби {stat['obirvano']}")
     finally:
         s.close()
 

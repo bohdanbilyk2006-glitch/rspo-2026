@@ -1,7 +1,7 @@
-"""Служба «журнал замірів» — приймає заміри по мережі й веде лічильник.
+"""Служба «журнал замірів» - приймає заміри по мережі й веде лічильник.
 
 Каркас той самий, що в прикладі 04-19 підручника Tanenbaum & van Steen
-(сокет, `recv`, `send`), тільки повідомлення — рядки JSON, по одному на рядок.
+(сокет, `recv`, `send`), тільки повідомлення - рядки JSON, по одному на рядок.
 
 Запуск:
     python sluzhba.py                 # слухає 127.0.0.1:50007
@@ -22,7 +22,7 @@ PORT = 50007
 
 
 class Zhurnal:
-    """Те, що службі треба зберігати. Захищено замком — тема тижня 5."""
+    """Те, що службі треба зберігати. Захищено замком - тема тижня 5."""
 
     def __init__(self):
         self.zamiry = []
@@ -32,7 +32,7 @@ class Zhurnal:
     def dodaty(self, zapys, kliuch=None):
         with self.zamok:
             if kliuch is not None and kliuch in self.bacheni_kliuchi:
-                # цей самий запис уже приймали — повертаємо ту саму відповідь
+                # цей самий запис уже приймали - повертаємо ту саму відповідь
                 vidpovid = dict(self.bacheni_kliuchi[kliuch])
                 vidpovid["povtor"] = True
                 return vidpovid
@@ -87,7 +87,7 @@ def main():
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind((HOST, args.port))
     s.listen(8)
-    print(f"[служба] слухаю {HOST}:{args.port} — Ctrl+C щоб зупинити")
+    print(f"[служба] слухаю {HOST}:{args.port} - Ctrl+C щоб зупинити")
     try:
         while True:
             conn, addr = s.accept()
