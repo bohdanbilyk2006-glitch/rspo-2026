@@ -2,6 +2,7 @@
 
     python broker.py
     python broker.py --pidtverdzhennya          # повідомлення зникає лише після «зроблено»
+    python broker.py --pidtverdzhennya --vydymist 2  # повторно видати смугу через 2 с тиші
     python broker.py --merezha-ms 5             # кожна відповідь «летить» 5 мс, як у справжній мережі
 
 Що вміє (кожне повідомлення — 4 байти довжини + JSON):
@@ -65,11 +66,12 @@ def otrymaty(sock):
 # --------------------------------------------------------------------- стан
 
 class Broker:
-    def __init__(self, pidtverdzhennya, merezha_ms):
+    def __init__(self, pidtverdzhennya, merezha_ms, vydymist=0):
         self.pidtverdzhennya = pidtverdzhennya
+        self.vydymist = vydymist
         self.merezha = merezha_ms / 1000
         self.cherhy = collections.defaultdict(collections.deque)
-        self.v_roboti = {}                       # id -> (черга, дані, з'єднання)
+        self.v_roboti = {}                       # id -> (черга, дані, з'єднання, час видачі)
         self.pidpysnyky = collections.defaultdict(list)   # тема -> [(сокет, замок)]
         self.umova = threading.Condition()
         self.nastupnyi_id = 1
@@ -95,18 +97,44 @@ class Broker:
             mid, dani = self.cherhy[cherga].popleft()
             self.lich["видано"] += 1
             if self.pidtverdzhennya:
-                self.v_roboti[mid] = (cherga, dani, zyednannia)
+                self.v_roboti[mid] = (cherga, dani, zyednannia, time.monotonic())
             return mid, dani
 
-    def pidtverdyty(self, mid):
+    def pidtverdyty(self, mid, zyednannia):
         with self.umova:
-            if self.v_roboti.pop(mid, None) is not None:
+            zapys = self.v_roboti.get(mid)
+            if zapys and zapys[2] is zyednannia:
+                del self.v_roboti[mid]
                 self.lich["підтверджено"] += 1
+                return True
+            return False
+
+    def povernuty_prostrocheni(self):
+        """Перевидаю тільки завдання. Готові результати чекають на координатора."""
+        if not self.vydymist:
+            return
+        with self.umova:
+            zaraz = time.monotonic()
+            for mid, (cherga, dani, _, vydano) in list(self.v_roboti.items()):
+                if cherga != "zavdannya" or zaraz - vydano < self.vydymist:
+                    continue
+                del self.v_roboti[mid]
+                # Новий id видачі, щоб пізнє підтвердження не закрило повторну роботу.
+                self.poklasty(cherga, dani, na_pochatok=True)
+                self.lich["за таймаутом"] += 1
+                chas = datetime.now().isoformat(timespec="milliseconds")
+                print(f"{chas} [брокер] {dani['zapusk']} · рядки {dani['y0']}–{dani['y1']-1} "
+                      f"без підтвердження {zaraz - vydano:.3f} с — повертаю в чергу")
+
+    def storozh(self):
+        while True:
+            time.sleep(0.05)
+            self.povernuty_prostrocheni()
 
     def povernuty_nepidtverdzheni(self, zyednannia):
         with self.umova:
             svoi = [(mid, z) for mid, z in self.v_roboti.items() if z[2] is zyednannia]
-            for mid, (cherga, dani, _) in sorted(svoi, reverse=True):
+            for mid, (cherga, dani, _, _) in sorted(svoi, reverse=True):
                 del self.v_roboti[mid]
                 self.cherhy[cherga].appendleft((mid, dani))
                 self.lich["повернуто в чергу"] += 1
@@ -211,8 +239,7 @@ def obsluhovuvaty(conn, adresa, broker):
                     vidpovid = {"ok": True, "id": rez[0], "dani": rez[1],
                                 "treba_pidtverdyty": broker.pidtverdzhennya}
             elif dia == "pidtverdyty":
-                broker.pidtverdyty(zapyt["id"])
-                vidpovid = {"ok": True}
+                vidpovid = {"ok": broker.pidtverdyty(zapyt["id"], zyednannia)}
             elif dia == "opublikuvaty":
                 vidpovid = {"ok": True,
                             "otrymuvachiv": broker.opublikuvaty(zapyt["tema"], zapyt.get("dani"))}
@@ -256,13 +283,20 @@ def main():
                         "якщо споживач помер — повертається в чергу")
     p.add_argument("--merezha-ms", type=float, default=0,
                    help="скільки мілісекунд «летить» кожна відповідь (імітація справжньої мережі)")
+    p.add_argument("--vydymist", type=float, default=0,
+                   help="через скільки секунд перевидати непідтверджену смугу (0 — чекати обриву)")
     args = p.parse_args()
 
-    broker = Broker(args.pidtverdzhennya, args.merezha_ms)
+    if args.vydymist < 0 or (args.vydymist and not args.pidtverdzhennya):
+        p.error("для таймауту вкажіть --pidtverdzhennya і --vydymist більше нуля")
+    broker = Broker(args.pidtverdzhennya, args.merezha_ms, args.vydymist)
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind((args.host, args.port))
     s.listen(64)
+    if args.vydymist:
+        threading.Thread(target=broker.storozh, daemon=True).start()
+        print(f"[брокер] таймаут видимості {args.vydymist:g} с")
     rezhym = "з підтвердженням" if args.pidtverdzhennya else "без підтвердження"
     merezha = f" · мережа +{args.merezha_ms:g} мс" if args.merezha_ms else ""
     print(f"[брокер] слухаю {args.host}:{args.port} · {rezhym}{merezha}")

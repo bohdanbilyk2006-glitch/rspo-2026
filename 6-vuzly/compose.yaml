@@ -6,7 +6,7 @@
 services:
   broker:
     build: .
-    command: ["python", "broker.py", "--host", "0.0.0.0", "--pidtverdzhennya"]
+    command: ["python", "broker.py", "--host", "0.0.0.0", "--pidtverdzhennya", "--vydymist", "2"]
     restart: always
   pratsivnyk:
     build: .

@@ -53,7 +53,9 @@ def main():
                 print(f"[{args.imya}] результат {zrobleno + 1} надіслано — і падаю, не підтвердивши")
                 os._exit(1)                               # як вимкнене світло: без прибирання
             if v.get("treba_pidtverdyty"):
-                zapyt(sock, {"dia": "pidtverdyty", "id": v["id"]})
+                vidpovid = zapyt(sock, {"dia": "pidtverdyty", "id": v["id"]})
+                if not vidpovid["ok"]:
+                    print(f"[{args.imya}] {z['zapusk']} · запізніле підтвердження для {z['y0']}–{z['y1']-1}")
             zrobleno += 1
             ryadkiv += len(ryadky)
             if zrobleno % 20 == 0:

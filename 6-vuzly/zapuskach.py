@@ -156,7 +156,6 @@ class Zapuskach:
             if dia == "down":
                 self.druk("down: зупиняю всі вузли")
                 self.zupynyty_vse()
-                threading.Timer(0.3, os._exit, args=(0,)).start()
                 return {"ok": True}
             v = self.vuzly.get(imya)
             if not v:
@@ -190,22 +189,17 @@ class Zapuskach:
                 return {"ok": True}
         return {"ok": False, "chomu": f"невідома команда {dia!r}"}
 
-    def keruvannia(self):
-        s = socket.socket()
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        s.bind((HOST, PORT_KERUVANNIA))
-        s.listen(8)
-        while True:
-            conn, _ = s.accept()
+    def keruvannia(self, s):
+        while not self.zupyniaiemo:
             try:
-                f = conn.makefile("rwb")
-                r = f.readline()
-                f.write((json.dumps(self.komanda(json.loads(r.decode())), ensure_ascii=False) + "\n").encode())
-                f.flush()
+                conn, _ = s.accept()
+                with conn, conn.makefile("rwb") as f:
+                    conn.settimeout(3)
+                    vidpovid = self.komanda(json.loads(f.readline()))
+                    f.write((json.dumps(vidpovid, ensure_ascii=False) + "\n").encode())
+                    f.flush()
             except (OSError, ValueError):
-                pass
-            finally:
-                conn.close()
+                continue
 
     def zupynyty_vse(self):
         self.zupyniaiemo = True
@@ -235,21 +229,33 @@ def main():
     p.add_argument("dia", choices=["up", "stan", "stop", "pauza", "vymknuty", "uvimknuty", "down"])
     p.add_argument("imya", nargs="?")
     p.add_argument("sekund", nargs="?", type=float, default=5)
-    p.add_argument("--konfig", default="stend.json")
+    p.add_argument("--konfig", default=os.path.join(os.path.dirname(__file__), "stend.json"))
     a = p.parse_args()
 
     if a.dia == "up":
         z = Zapuskach(a.konfig)
-        threading.Thread(target=z.keruvannia, daemon=True).start()
-        z.up()
-        threading.Thread(target=z.storozh, daemon=True).start()
-        z.druk(f"стенд піднято: {', '.join(z.vuzly)} · керування — `python zapuskach.py stan|stop|pauza …`")
-        try:
-            while True:
-                time.sleep(0.5)
-        except KeyboardInterrupt:
-            z.druk("зупиняю всі вузли")
-            z.zupynyty_vse()
+        # Займаємо порт до запуску процесів, щоб другий up не створив зайвих вузлів.
+        with socket.socket() as s:
+            if os.name == "nt":
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            else:
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                s.bind((HOST, PORT_KERUVANNIA))
+            except OSError as e:
+                sys.exit(f"Порт {PORT_KERUVANNIA} недоступний. Перевірте python zapuskach.py stan. {e}")
+            s.listen(8)
+            s.settimeout(0.5)
+            try:
+                z.up()
+                threading.Thread(target=z.storozh, daemon=True).start()
+                z.druk(f"стенд піднято: {', '.join(z.vuzly)} · керування — `python zapuskach.py stan|stop|pauza …`")
+                z.keruvannia(s)
+            except KeyboardInterrupt:
+                z.druk("зупиняю всі вузли")
+            finally:
+                if not z.zupyniaiemo:
+                    z.zupynyty_vse()
         return
     if a.dia == "stan":
         v = nadislaty({"dia": "stan"})
@@ -260,7 +266,9 @@ def main():
     if not a.imya and a.dia != "down":
         sys.exit("кому? наприклад: python zapuskach.py stop P2")
     v = nadislaty({"dia": a.dia, "imya": a.imya, "sekund": a.sekund})
-    print("✔" if v["ok"] else f"❌ {v['chomu']}")
+    if not v["ok"]:
+        sys.exit(f"❌ {v['chomu']}")
+    print("✔")
 
 
 if __name__ == "__main__":
