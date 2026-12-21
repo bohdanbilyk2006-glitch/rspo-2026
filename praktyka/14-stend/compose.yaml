@@ -10,7 +10,7 @@ services:
     restart: always
   pratsivnyk:
     build: .
-    command: ["python", "pratsivnyk.py"]          # ім'я — ім'я контейнера
+    command: ["python", "pratsivnyk.py"]          # ім'я - ім'я контейнера
     environment:
       BROKER_HOST: broker
     depends_on: [broker]

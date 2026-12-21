@@ -1,23 +1,23 @@
-"""Запускач багатовузлового стенда — те, що робить `docker compose`, але процесами.
+"""Запускач багатовузлового стенда - те, що робить `docker compose`, але процесами.
 
     python zapuskach.py up                  # підняти всі вузли зі stend.json і стежити за ними
     python zapuskach.py stan                # (з іншого термінала) що з кожним вузлом
-    python zapuskach.py stop P2             # убити вузол — як висмикнути кабель живлення
-    python zapuskach.py pauza P2 5          # заморозити на 5 с — вузол живий, але мовчить
+    python zapuskach.py stop P2             # убити вузол - як висмикнути кабель живлення
+    python zapuskach.py pauza P2 5          # заморозити на 5 с - вузол живий, але мовчить
     python zapuskach.py vymknuty P2         # зупинити й НЕ перезапускати
     python zapuskach.py uvimknuty P2        # повернути вимкнений
     python zapuskach.py down                # зупинити всі вузли й сам запускач
 
 Відповідність до Docker:
     up              ↔ docker compose up
-    stop            ↔ docker kill (а "perezapusk": true — це restart: always)
+    stop            ↔ docker kill (а "perezapusk": true - це restart: always)
     pauza           ↔ docker pause / unpause
     vymknuty        ↔ docker compose stop
     down            ↔ docker compose down
     "pislia"        ↔ depends_on
 
-Конфігурація — stend.json поруч (або --konfig). Журнали вузлів — у теці zhurnaly/.
-Зупинити все — Ctrl+C у терміналі, де запущено `up`.
+Конфігурація - stend.json поруч (або --konfig). Журнали вузлів - у теці zhurnaly/.
+Зупинити все - Ctrl+C у терміналі, де запущено `up`.
 """
 
 import argparse
@@ -112,7 +112,7 @@ class Zapuskach:
             self.druk(f"{v.imya} запущено (pid {v.p.pid})" + (f", після {v.pislia}" if v.pislia else ""))
 
     def storozh(self):
-        """restart: always — перезапускати впалі вузли."""
+        """restart: always - перезапускати впалі вузли."""
         while True:
             time.sleep(0.2)
             with self.zamok:
@@ -131,7 +131,7 @@ class Zapuskach:
                         zhyv = time.monotonic() - v.zapushcheno_o
                         v.stan = "мертвий"
                         self.druk(f"{v.imya} завершився (код {kod}) після {zhyv:.1f} с роботи"
-                                  + (" — перезапущу через 1 с" if v.perezapusk else ""))
+                                  + (" - перезапущу через 1 с" if v.perezapusk else ""))
                         v.pomer_o = time.monotonic()
                     if v.stan == "мертвий" and v.perezapusk and time.monotonic() - v.pomer_o >= 1.0:
                         v.perezapuskiv += 1
@@ -165,7 +165,7 @@ class Zapuskach:
                 zamorozyty(v.p)
                 v.zamorozheno_do = time.monotonic() + float(z.get("sekund", 5))
                 v.stan = "заморожено"
-                self.druk(f"❄ {imya}: заморожено на {z.get('sekund', 5)} с — процес живий, з'єднання відкриті")
+                self.druk(f"❄ {imya}: заморожено на {z.get('sekund', 5)} с - процес живий, з'єднання відкриті")
                 return {"ok": True}
             if dia == "vymknuty":
                 v.vymknuto = True
@@ -210,7 +210,7 @@ def nadislaty(z):
     try:
         s = socket.create_connection((HOST, PORT_KERUVANNIA), timeout=3)
     except OSError:
-        sys.exit("запускач не працює — спершу `python zapuskach.py up` в іншому терміналі")
+        sys.exit("запускач не працює - спершу `python zapuskach.py up` в іншому терміналі")
     f = s.makefile("rwb")
     f.write((json.dumps(z, ensure_ascii=False) + "\n").encode())
     f.flush()
@@ -233,7 +233,7 @@ def main():
         threading.Thread(target=z.keruvannia, daemon=True).start()
         z.up()
         threading.Thread(target=z.storozh, daemon=True).start()
-        z.druk(f"стенд піднято: {', '.join(z.vuzly)} · керування — `python zapuskach.py stan|stop|pauza …`")
+        z.druk(f"стенд піднято: {', '.join(z.vuzly)} · керування - `python zapuskach.py stan|stop|pauza …`")
         try:
             while True:
                 time.sleep(0.5)
@@ -245,7 +245,7 @@ def main():
         v = nadislaty({"dia": "stan"})
         print(f"{'вузол':<10}{'pid':>7}  {'стан':<14}{'перезапусків':>13}{'працює, с':>11}")
         for u in v["vuzly"]:
-            print(f"{u['imya']:<10}{u['pid'] or '—':>7}  {u['stan']:<14}{u['perezapuskiv']:>13}{u['sekund']:>11}")
+            print(f"{u['imya']:<10}{u['pid'] or '-':>7}  {u['stan']:<14}{u['perezapuskiv']:>13}{u['sekund']:>11}")
         return
     if not a.imya and a.dia != "down":
         sys.exit("кому? наприклад: python zapuskach.py stop P2")
