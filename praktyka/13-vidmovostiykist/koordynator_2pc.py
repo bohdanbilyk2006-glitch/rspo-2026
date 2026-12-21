@@ -41,7 +41,7 @@ def rozislaty(tx, rishennia, komu, t0):
             zapyt(UCHASNYKY[imya], {"dia": dia, "tx": tx})
             print(f"{chas(t0)}  → {imya}: {dia}")
         except OSError as e:
-            print(f"{chas(t0)}  → {imya}: недоступний ({type(e).__name__}) — доведеться повторити")
+            print(f"{chas(t0)}  → {imya}: недоступний ({type(e).__name__}) - доведеться повторити")
 
 
 def tranzaktsiia(args):
@@ -82,7 +82,7 @@ def tranzaktsiia(args):
 def vidnovyty():
     """Дочитати журнал: що почали, але не закінчили."""
     if not os.path.exists(ZHURNAL):
-        sys.exit("журналу координатора немає — відновлювати нічого")
+        sys.exit("журналу координатора немає - відновлювати нічого")
     tx_stan = {}
     with open(ZHURNAL, encoding="utf-8") as f:
         for r in f:

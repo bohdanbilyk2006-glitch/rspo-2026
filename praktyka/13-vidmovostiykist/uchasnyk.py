@@ -1,4 +1,4 @@
-"""Учасник двофазної фіксації — банк із одним рахунком.
+"""Учасник двофазної фіксації - банк із одним рахунком.
 
     python uchasnyk.py --imya U1
     python uchasnyk.py --imya U2
@@ -12,8 +12,8 @@
 (журнал попереднього запису): після перезапуску він пам'ятає, що вже пообіцяв.
 
 Поки учасник «готовий» (проголосував «так» і чекає рішення), рахунок ЗАБЛОКОВАНО:
-жодна інша операція — зняти готівку, інший переказ — не пройде.
-Зупинити — Ctrl+C.
+жодна інша операція - зняти готівку, інший переказ - не пройде.
+Зупинити - Ctrl+C.
 """
 
 import argparse
@@ -51,7 +51,7 @@ class Uchasnyk:
         self.zhurnal = None if args.bez_zhurnalu else f"zhurnal-{self.imya}.txt"
         self.zamok = threading.Lock()
         self.zalyshok = POCHATKOVYI
-        self.gotovyi = None                  # {"tx", "delta", "z"} — пообіцяли й чекаємо
+        self.gotovyi = None                  # {"tx", "delta", "z"} - пообіцяли й чекаємо
         self.rishennia = {}                  # tx → "zafiksovano" / "skasovano"
         self.vidnovyty()
 
@@ -66,7 +66,7 @@ class Uchasnyk:
                 os.fsync(f.fileno())
 
     def vidnovyty(self):
-        """Після перезапуску — відтворити стан із журналу."""
+        """Після перезапуску - відтворити стан із журналу."""
         if not self.zhurnal or not os.path.exists(self.zhurnal):
             return
         with open(self.zhurnal, encoding="utf-8") as f:
@@ -82,7 +82,7 @@ class Uchasnyk:
                         self.gotovyi = None
                 elif z["podiya"] == "operatsiia":
                     self.zalyshok += z["delta"]
-        stan = (f"⚠ ГОТОВИЙ по {self.gotovyi['tx']} — рішення не знаю, рахунок заблоковано"
+        stan = (f"⚠ ГОТОВИЙ по {self.gotovyi['tx']} - рішення не знаю, рахунок заблоковано"
                 if self.gotovyi else "вільний")
         self.druk(f"відновлено з журналу: залишок {self.zalyshok} грн · {stan}")
 
@@ -108,7 +108,7 @@ class Uchasnyk:
             time.sleep(0.2)
             g = self.gotovyi
             if g and time.time() - g["z"] > self.args.samovilno_cherez:
-                self.druk(f"⚠ рішення по {g['tx']} немає {self.args.samovilno_cherez:g} с — "
+                self.druk(f"⚠ рішення по {g['tx']} немає {self.args.samovilno_cherez:g} с - "
                           f"СКАСОВУЮ САМ (хоча обіцяв «так»)")
                 self.zavershyty(g["tx"], "skasovano", " · самовільно")
 
@@ -165,7 +165,7 @@ class Uchasnyk:
                     return {"holos": "ni"}
                 self.gotovyi = {"tx": z["tx"], "delta": z["delta"], "z": time.time()}
                 self.pysaty({"tx": z["tx"], "podiya": "gotovyi", "delta": z["delta"], "chas": time.time()})
-            self.druk(f"голосую ТАК по {z['tx']} ({z['delta']:+d} грн) — пообіцяв, рахунок заблоковано, чекаю рішення")
+            self.druk(f"голосую ТАК по {z['tx']} ({z['delta']:+d} грн) - пообіцяв, рахунок заблоковано, чекаю рішення")
             return {"holos": "tak"}
         if dia in ("zafiksuvaty", "skasuvaty"):
             self.zavershyty(z["tx"], "zafiksovano" if dia == "zafiksuvaty" else "skasovano")

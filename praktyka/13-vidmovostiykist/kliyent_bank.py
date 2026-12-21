@@ -30,7 +30,7 @@ def main():
             if suma is not None:
                 suma += s["zalyshok"]
             g = s["gotovyi"]
-            stan = (f"🔒 ГОТОВИЙ по {g['tx']} ({g['delta']:+d}) уже {g['sekund']} с — рахунок заблоковано"
+            stan = (f"🔒 ГОТОВИЙ по {g['tx']} ({g['delta']:+d}) уже {g['sekund']} с - рахунок заблоковано"
                     if g else "вільний")
             print(f"{imya}: {s['zalyshok']:>5} грн · {stan}")
         chekaiut = any(zapyt(p, {"dia": "stan"})["gotovyi"] for p in UCHASNYKY.values()) if suma is not None else False
@@ -38,7 +38,7 @@ def main():
             ochikuvano = POCHATKOVYI * len(UCHASNYKY)
             print(f"разом: {suma} грн " + ("✔ гроші ніде не з'явились і не зникли" if suma == ochikuvano
                                          else f"⏳ має бути {ochikuvano}: хтось іще чекає рішення" if chekaiut
-                                         else f"❌ має бути {ochikuvano} — атомарність порушено"))
+                                         else f"❌ має бути {ochikuvano} - атомарність порушено"))
     elif a.dia == "znyaty":
         imya, suma = a.arg[0], int(a.arg[1])
         v = zapyt(UCHASNYKY[imya], {"dia": "operatsiia", "delta": -suma})
