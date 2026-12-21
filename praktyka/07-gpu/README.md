@@ -1,5 +1,7 @@
 # Практична 07. GPU і модель CUDA
 
+[Блокнот](../../5-gpu/mandelbrot_gpu.ipynb) · [Заміри](zamiry.md) · [Висновки](vysnovky.md)
+
 **Тиждень 7**
 
 Виконується в браузері: Google Colab або середовище NVIDIA DLI.
